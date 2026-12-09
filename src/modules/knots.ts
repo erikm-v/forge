@@ -1,0 +1,198 @@
+import type { ModuleDef } from './types';
+
+export const knots: ModuleDef = {
+  id: 'knots-camping',
+  title: 'Knots & Camping',
+  shortTitle: 'Knots',
+  tagline: 'Bowline, hitches, fire basics.',
+  patchLabel: 'LINE HAND',
+  units: [
+    {
+      id: 'kn-1',
+      title: 'Bowline',
+      subtitle: 'The rescue loop',
+      xpReward: 40,
+      lessons: [
+        {
+          id: 'kn-1-a',
+          title: 'Why bowline',
+          visual: 'bowlineHold',
+          body: 'The bowline makes a fixed loop that won\'t slip or tighten under load, yet unties easily afterwards.',
+          points: ['Fixed loop, no slip', 'Holds heavy loads', 'Unties after strain'],
+          tip: 'Practise until you can tie it in the dark.',
+        },
+        {
+          id: 'kn-1-b',
+          title: 'Rabbit story',
+          visual: 'bowline',
+          body: 'Make a small loop: the hole. The rabbit comes up the hole, around behind the tree, and back down the hole.',
+          points: ['Hole in the standing part', 'Up, around the tree, down', 'Dress it neat, then set it'],
+          tip: 'Dress: neaten the turns. Set: pull to lock.',
+        },
+        {
+          id: 'kn-1-c',
+          title: 'Check it',
+          visual: 'bowlineCheck',
+          body: 'Look before you trust it: a clean loop, a neat collar and a tail at least a hand wide.',
+          points: ['Tidy, even loop', 'Collar snug on the standing part', 'Messy? Untie and redo'],
+        },
+      ],
+      quiz: [
+        {
+          id: 'kn-1-q1',
+          prompt: 'A bowline creates what?',
+          options: [
+            'A slipping noose',
+            'A fixed loop',
+            'A permanent splice',
+            'A square knot only',
+          ],
+          correctIndex: 1,
+          explanation: 'It holds under load without tightening on whatever is inside it.',
+        },
+        {
+          id: 'kn-1-q2',
+          prompt: 'What does "dress and set" mean?',
+          options: [
+            'Wear gloves and sit down',
+            'Neaten the knot, then tighten it',
+            'Cut the tag end flush always',
+            'Soak the rope first',
+          ],
+          correctIndex: 1,
+          explanation: 'A neat, tight knot is stronger and easier to inspect.',
+        },
+      ],
+      challenge: {
+        kind: 'knot',
+        title: 'Tie the Bowline',
+        instruction: 'Build the bowline in order.',
+        steps: [
+          { id: 'hole', label: 'Make the rabbit hole' },
+          { id: 'up', label: 'Rabbit up through hole' },
+          { id: 'around', label: 'Around the tree' },
+          { id: 'down', label: 'Back down the hole' },
+          { id: 'set', label: 'Dress & set' },
+        ],
+        correctOrder: ['hole', 'up', 'around', 'down', 'set'],
+      },
+    },
+    {
+      id: 'kn-2',
+      title: 'Clove & Taut-Line',
+      subtitle: 'Hitch to poles & tension lines',
+      xpReward: 45,
+      lessons: [
+        {
+          id: 'kn-2-a',
+          title: 'Clove hitch',
+          visual: 'cloveHitch',
+          body: 'Two turns around a post that grip each other. Quick to tie and adjust, but it can creep under shifting loads.',
+          points: ['Wrap, cross, wrap, tuck', 'Fast to tie and adjust', 'Back it up with half hitches'],
+        },
+        {
+          id: 'kn-2-b',
+          title: 'Taut-line hitch',
+          visual: 'tautLine',
+          body: 'An adjustable friction hitch for guy lines. Slide it to tension the line, and it holds under load.',
+          points: ['Two turns inside the loop', 'One turn outside', 'Slide to fix a sagging tent'],
+        },
+        {
+          id: 'kn-2-c',
+          title: 'When not to',
+          visual: 'ratedGear',
+          body: 'Camp knots are for camp jobs. Climbing, rigging or lifting needs rated gear and proper training.',
+          points: ['Guy lines aren\'t life-safety lines', 'Rated gear for people and loads', 'Learn critical knots from instructors'],
+          tip: 'If failure could hurt someone, use rated gear.',
+        },
+      ],
+      quiz: [
+        {
+          id: 'kn-2-q1',
+          prompt: 'The taut-line hitch is best for what?',
+          options: [
+            'Permanent dock lines only',
+            'Adjustable tent guy lines',
+            'Splicing climbing rope',
+            'Cooking',
+          ],
+          correctIndex: 1,
+          explanation: 'Slide it to set tension and it holds under load.',
+        },
+        {
+          id: 'kn-2-q2',
+          prompt: 'A clove hitch is typically tied around what?',
+          options: ['Nothing', 'A post, spar or stake', 'Your wrist for fun', 'A frying pan'],
+          correctIndex: 1,
+          explanation: 'It hitches to an object such as a pole, rail or stake.',
+        },
+      ],
+      challenge: {
+        kind: 'hitch',
+        title: 'Pitch the Guy Line',
+        instruction: 'Clove hitch the pole, taut-line the guy.',
+      },
+    },
+    {
+      id: 'kn-3',
+      title: 'Fire Triangle',
+      subtitle: 'Heat, fuel, oxygen',
+      xpReward: 50,
+      lessons: [
+        {
+          id: 'kn-3-a',
+          title: 'The triangle',
+          visual: 'fireTriangle',
+          body: 'Fire needs heat, fuel and oxygen; remove any one and it dies. Build up from tinder to kindling to fuel wood.',
+          points: ['Tinder: dry grass, fine shavings', 'Kindling: pencil-thin sticks', 'Fuel wood once kindling burns'],
+        },
+        {
+          id: 'kn-3-b',
+          title: 'Lay styles',
+          visual: 'fireLays',
+          body: 'A teepee lights fast for quick cooking. A log cabin burns longer and leaves good coals. Leave gaps for air.',
+          points: ['Teepee: fast flame', 'Log cabin: long burn', 'Fuel dry and ready first'],
+        },
+        {
+          id: 'kn-3-c',
+          title: 'Put it out',
+          visual: 'fireOut',
+          body: 'Drown, stir, drown again until it is all cold to the back of your hand. Never leave a warm fire.',
+          points: ['Never bury a hot fire', 'Feel for any warmth', 'Check fire restrictions first'],
+          tip: 'Too hot to touch means it is not out.',
+        },
+      ],
+      quiz: [
+        {
+          id: 'kn-3-q1',
+          prompt: 'What are the sides of the fire triangle?',
+          options: [
+            'Heat, fuel, oxygen',
+            'Smoke, ash, sparks',
+            'Matches, lighter fluid, hope',
+            'Wind, rain, dirt',
+          ],
+          correctIndex: 0,
+          explanation: 'Manage all three to build a fire or to kill one.',
+        },
+        {
+          id: 'kn-3-q2',
+          prompt: 'What is the correct way to put out a fire?',
+          options: [
+            'Walk away at bedtime',
+            'Drown, stir, drown until cold',
+            'Cover with dry leaves',
+            'Blow on it hard',
+          ],
+          correctIndex: 1,
+          explanation: 'Keep going until it is cold to the touch.',
+        },
+      ],
+      challenge: {
+        kind: 'fire',
+        title: 'Build the Fire',
+        instruction: 'Lay it, light it, feed it, drown it.',
+      },
+    },
+  ],
+};
