@@ -211,6 +211,41 @@ export function GamepadIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
   );
 }
 
+export function CrossIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill={color} />
+    </Svg>
+  );
+}
+
+export function HouseIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 3 2.5 11h2.5v9.5h5v-6h4v6h5V11h2.5z" fill={color} />
+    </Svg>
+  );
+}
+
+export function KnifeIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M21 3c-3 0-9 5-12.5 9.5l3 3C16 12 21 6 21 3z" fill={color} />
+      <Path d="m9.5 14.5-6 6" stroke={color} strokeWidth={3.4} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function CompassIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={2.6} fill="none" />
+      <Path d="M12 5.5 14.5 12h-5z" fill={color} />
+      <Path d="M12 18.5 9.5 12h5z" fill={color} opacity={0.5} />
+    </Svg>
+  );
+}
+
 export function CraftIcon({ moduleId, ...props }: IconProps & { moduleId: string }) {
   switch (moduleId) {
     case 'manual-driving':
@@ -223,6 +258,14 @@ export function CraftIcon({ moduleId, ...props }: IconProps & { moduleId: string
       return <GrillIcon {...props} />;
     case 'knots-camping':
       return <KnotIcon {...props} />;
+    case 'first-aid':
+      return <CrossIcon {...props} />;
+    case 'home-fixes':
+      return <HouseIcon {...props} />;
+    case 'kitchen':
+      return <KnifeIcon {...props} />;
+    case 'navigation':
+      return <CompassIcon {...props} />;
     default:
       return <StarIcon {...props} />;
   }
@@ -240,6 +283,14 @@ export function craftIcon(moduleId: string) {
       return GrillIcon;
     case 'knots-camping':
       return KnotIcon;
+    case 'first-aid':
+      return CrossIcon;
+    case 'home-fixes':
+      return HouseIcon;
+    case 'kitchen':
+      return KnifeIcon;
+    case 'navigation':
+      return CompassIcon;
     default:
       return StarIcon;
   }

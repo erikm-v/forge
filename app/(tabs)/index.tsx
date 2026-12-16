@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChunkyButton } from '@/src/components/ChunkyButton';
-import { BookIcon, FuelIcon, GamepadIcon, TrophyIcon, CraftIcon } from '@/src/components/Icons';
+import { BookIcon, FuelIcon, GamepadIcon, StarIcon, TrophyIcon, CraftIcon } from '@/src/components/Icons';
 import { CraftArt } from '@/src/components/CraftArt';
 import { HexBlock } from '@/src/components/Hex';
 import { PathNode } from '@/src/components/PathNode';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import { RightRail } from '@/src/components/RightRail';
 import { StatsBar } from '@/src/components/StatsBar';
-import { modules } from '@/src/modules';
+import { FINAL_QUIZ_COUNT, modules } from '@/src/modules';
 import type { ModuleDef, Unit } from '@/src/modules/types';
 import { MAX_FUEL, mastery, nextUnit, useProgressStore } from '@/src/store/progressStore';
 import { colors, craftOf, fonts, useLayout } from '@/src/theme';
@@ -64,6 +64,7 @@ export default function LearnScreen() {
             const units = mod.units;
             const done = units.filter((u) => progress[mod.id]?.[u.id]?.status === 'completed').length;
             const allDone = done === units.length;
+            const finalUnit = units.find((u) => u.final);
             return (
               <View key={mod.id} style={{ marginBottom: 36 }}>
                 <View style={[styles.banner, { backgroundColor: craft.main, borderColor: craft.shadow }]}>
@@ -81,7 +82,7 @@ export default function LearnScreen() {
                 <ProgressBar value={mastery(progress, mod.id)} color={craft.main} height={8} style={{ marginTop: 10, marginHorizontal: 6 }} />
 
                 <View style={styles.path}>
-                  {units.map((u, ui) => {
+                  {units.filter((u) => !u.final).map((u, ui) => {
                     const p = progress[mod.id]?.[u.id];
                     const status = p?.status ?? 'locked';
                     const isCurrent = current.moduleId === mod.id && current.unitId === u.id;
@@ -127,12 +128,25 @@ export default function LearnScreen() {
                       </View>
                     );
                   })}
-                  <View style={{ alignItems: 'center', marginTop: 18 }}>
-                    <HexBlock width={92} face={allDone ? colors.gold : colors.locked} shadow={allDone ? colors.goldShadow : colors.lockedShadow} shine={allDone}>
-                      <TrophyIcon size={40} color={allDone ? '#FFF2C2' : colors.steelShadow} />
-                    </HexBlock>
-                    <Text style={[styles.trophyLabel, allDone && { color: colors.gold }]}>{allDone ? `${mod.patchLabel} PATCH EARNED` : `${mod.patchLabel} PATCH`}</Text>
-                  </View>
+                  {finalUnit ? (
+                    <FinalNode
+                      mod={mod}
+                      unit={finalUnit}
+                      status={progress[mod.id]?.[finalUnit.id]?.status ?? 'locked'}
+                      stars={progress[mod.id]?.[finalUnit.id]?.stars}
+                      current={current.moduleId === mod.id && current.unitId === finalUnit.id}
+                      selected={selected === `${mod.id}/${finalUnit.id}`}
+                      onToggle={() => setSelected(selected === `${mod.id}/${finalUnit.id}` ? null : `${mod.id}/${finalUnit.id}`)}
+                      onOpen={() => open(mod, finalUnit)}
+                    />
+                  ) : (
+                    <View style={{ alignItems: 'center', marginTop: 18 }}>
+                      <HexBlock width={92} face={allDone ? colors.gold : colors.locked} shadow={allDone ? colors.goldShadow : colors.lockedShadow} shine={allDone}>
+                        <TrophyIcon size={40} color={allDone ? '#FFF2C2' : colors.steelShadow} />
+                      </HexBlock>
+                      <Text style={[styles.trophyLabel, allDone && { color: colors.gold }]}>{allDone ? `${mod.patchLabel} PATCH EARNED` : `${mod.patchLabel} PATCH`}</Text>
+                    </View>
+                  )}
                 </View>
               </View>
             );
@@ -167,6 +181,67 @@ export default function LearnScreen() {
           </View>
         </Pressable>
       </Modal>
+    </View>
+  );
+}
+
+type FinalNodeProps = {
+  mod: ModuleDef;
+  unit: Unit;
+  status: 'locked' | 'available' | 'completed';
+  stars?: number;
+  current: boolean;
+  selected: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+};
+
+/** The section's last node: a gold trophy you can play once every unit is cleared. */
+function FinalNode({ mod, unit, status, stars = 0, current, selected, onToggle, onOpen }: FinalNodeProps) {
+  const locked = status === 'locked';
+  const done = status === 'completed';
+  const games = 1 + (unit.gauntlet?.length ?? 0);
+  return (
+    <View style={{ width: '100%', alignItems: 'center', marginTop: 26, zIndex: selected ? 10 : 1 }}>
+      {current && (
+        <View style={[styles.finalBubble, { borderColor: colors.gold }]}>
+          <Text style={[styles.finalBubbleText]}>FINAL EXAM</Text>
+        </View>
+      )}
+      <Pressable accessibilityRole="button" accessibilityLabel={`${unit.title}, ${status}`} onPress={onToggle}>
+        {({ pressed }) => (
+          <HexBlock width={104} face={locked ? colors.locked : colors.gold} shadow={locked ? colors.lockedShadow : colors.goldShadow} shine={!locked} pressed={pressed}>
+            <TrophyIcon size={46} color={locked ? colors.steelShadow : done ? '#FFF2C2' : OUT} />
+          </HexBlock>
+        )}
+      </Pressable>
+      {done && (
+        <View style={{ flexDirection: 'row', gap: 2, marginTop: 2 }}>
+          {[1, 2, 3].map((n) => (
+            <StarIcon key={n} size={16} color={n <= stars ? colors.gold : colors.locked} />
+          ))}
+        </View>
+      )}
+      <Text style={[styles.trophyLabel, !locked && { color: colors.gold }]}>{done ? `${mod.patchLabel} PATCH EARNED` : `FINAL · ${mod.patchLabel} PATCH`}</Text>
+      {selected && (
+        <View style={[styles.pop, { backgroundColor: locked ? colors.surfaceHi : colors.gold, borderColor: locked ? colors.border : colors.goldShadow }]}>
+          <View style={[styles.popArrow, { borderBottomColor: locked ? colors.surfaceHi : colors.gold }]} />
+          <Text style={[styles.popTitle, locked && { color: colors.textDim }]}>{unit.title}</Text>
+          <Text style={[styles.popSub, locked && { color: colors.textMute }]}>
+            {locked
+              ? `Clear every ${mod.shortTitle} unit to unlock the final.`
+              : `${FINAL_QUIZ_COUNT} mixed questions from every unit, then ${games} minigames back to back.`}
+          </Text>
+          {!locked && (
+            <ChunkyButton
+              label={done ? `Retake +${Math.round(unit.xpReward / 3)} XP` : `Take the final +${unit.xpReward} XP`}
+              color={{ bg: OUT, shadow: 'rgba(0,0,0,0.4)', text: colors.gold }}
+              onPress={onOpen}
+              style={{ marginTop: 12, alignSelf: 'stretch' }}
+            />
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -220,6 +295,8 @@ const styles = StyleSheet.create({
   },
   popTitle: { fontFamily: fonts.black, fontSize: 20, color: OUT },
   popSub: { fontFamily: fonts.bold, fontSize: 14, color: 'rgba(12,16,20,0.75)', marginTop: 4, lineHeight: 19 },
+  finalBubble: { backgroundColor: colors.bg, borderWidth: 2, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 8 },
+  finalBubbleText: { fontFamily: fonts.black, fontSize: 13, letterSpacing: 1, color: colors.gold },
   trophyLabel: { fontFamily: fonts.heavy, fontSize: 12, letterSpacing: 1.5, color: colors.textMute, marginTop: 8 },
   modalBg: { flex: 1, backgroundColor: 'rgba(8,10,13,0.8)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   modal: { width: '100%', maxWidth: 400, backgroundColor: colors.surface, borderRadius: 24, borderWidth: 2, borderColor: colors.border, padding: 24, alignItems: 'center', gap: 10 },

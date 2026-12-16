@@ -215,6 +215,13 @@ export const useProgressStore = create<ProgressState>()(
             const saved = state.moduleProgress?.[mod.id]?.[unit.id];
             if (saved) merged[mod.id][unit.id] = saved;
           }
+          // units appended after a player cleared the old last unit must open up
+          mod.units.forEach((unit, i) => {
+            if (i === 0) return;
+            const prev = merged[mod.id][mod.units[i - 1].id];
+            const cur = merged[mod.id][unit.id];
+            if (prev?.status === 'completed' && cur?.status === 'locked') merged[mod.id][unit.id] = { ...cur, status: 'available' };
+          });
         }
         useProgressStore.setState({ moduleProgress: merged, hydrated: true });
       },

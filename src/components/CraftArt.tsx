@@ -233,12 +233,132 @@ function RopeCoil() {
   );
 }
 
+function MedKit() {
+  return (
+    <G>
+      <Shadow rx={44} />
+      <Path d="M44 34 v-8 q0-6 6-6 h20 q6 0 6 6 v8" fill="none" stroke={OUT} strokeWidth={7} />
+      <Path d="M44 34 v-8 q0-6 6-6 h20 q6 0 6 6 v8" fill="none" stroke="#E8EDF2" strokeWidth={3} />
+      <Rect x={16} y={34} width={88} height={70} rx={10} fill="#FF6B9A" {...ST} />
+      <Rect x={16} y={34} width={88} height={12} rx={6} fill="rgba(255,255,255,0.25)" />
+      <Path d="M53 52 h14 v12 h12 v14 h-12 v12 h-14 v-12 h-12 v-14 h12 z" fill="#FFFFFF" {...ST} />
+    </G>
+  );
+}
+
+function Bandage() {
+  return (
+    <G>
+      <Shadow rx={40} />
+      <G transform="rotate(-30 60 66)">
+        <Rect x={12} y={50} width={96} height={32} rx={16} fill="#F2C9A0" {...ST} />
+        <Rect x={44} y={50} width={32} height={32} fill="#FFFFFF" stroke={OUT} strokeWidth={3} />
+        {[50, 58, 66].map((x) => [58, 66, 74].map((y) => <Circle key={`${x}-${y}`} cx={x + 2} cy={y} r={1.6} fill="#D7B48E" />))}
+      </G>
+      <Path d="M88 20 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z" fill="#FF6B9A" {...ST} />
+    </G>
+  );
+}
+
+function House() {
+  return (
+    <G>
+      <Shadow rx={48} />
+      <Rect x={22} y={56} width={76} height={52} fill="#E8DCC8" {...ST} />
+      <Path d="M12 60 L60 20 L108 60 Z" fill="#A98BF5" {...ST} />
+      <Rect x={80} y={26} width={10} height={20} fill="#7457C9" {...ST} />
+      <Rect x={50} y={78} width={20} height={30} fill="#7457C9" {...ST} />
+      <Circle cx={65} cy={94} r={2} fill={OUT} />
+      <Rect x={30} y={66} width={14} height={14} fill="#9ED4F5" {...ST} />
+      <Rect x={76} y={66} width={14} height={14} fill="#9ED4F5" {...ST} />
+    </G>
+  );
+}
+
+function Faucet() {
+  return (
+    <G>
+      <Shadow rx={40} />
+      <Rect x={20} y={88} width={80} height={18} rx={4} fill={STEEL} {...ST} />
+      <Path d="M44 88 V52 q0-16 16-16 h12 q14 0 14 14 v6 h-12 v-4 q0-4-4-4 h-8 q-6 0-6 6 v34 z" fill="#D5DCE3" {...ST} />
+      <Rect x={50} y={24} width={20} height={10} rx={4} fill="#A98BF5" {...ST} />
+      <Path d="M80 62 q-4 8 0 12 q4-4 0-12 z" fill="#5FB8F0" stroke={OUT} strokeWidth={2} />
+      <Path d="M80 80 q-3 6 0 9 q3-3 0-9 z" fill="#5FB8F0" stroke={OUT} strokeWidth={2} />
+    </G>
+  );
+}
+
+function KnifeBoard() {
+  return (
+    <G>
+      <Shadow rx={48} />
+      <Rect x={10} y={70} width={100} height={34} rx={8} fill="#C9935A" {...ST} />
+      <Circle cx={98} cy={80} r={4} fill="#8A5E33" stroke={OUT} strokeWidth={2} />
+      <Path d="M20 62 L82 40 q12-4 14 4 q2 6-10 10 L24 70 z" fill="#E8EDF2" {...ST} />
+      <Path d="M20 62 L6 68 q-4 2-2 6 q2 3 6 1 L24 70 z" fill={DARK} {...ST} />
+      <Circle cx={36} cy={86} r={7} fill="#F0524F" {...ST} />
+      <Circle cx={52} cy={88} r={6} fill="#7BC62D" {...ST} />
+      <Circle cx={66} cy={86} r={6} fill="#FFC93C" {...ST} />
+    </G>
+  );
+}
+
+function Pan() {
+  return (
+    <G>
+      <Shadow rx={46} />
+      <Path d="M80 72 L114 58" stroke={OUT} strokeWidth={10} strokeLinecap="round" />
+      <Path d="M80 72 L114 58" stroke={DARK} strokeWidth={5} strokeLinecap="round" />
+      <Ellipse cx={50} cy={76} rx={40} ry={22} fill={DARK} {...ST} />
+      <Ellipse cx={50} cy={74} rx={32} ry={16} fill="#3A434C" />
+      <Path d="M30 74 q-2-10 12-12 q8-8 18 0 q14 0 10 12 q-6 8-20 6 q-18 2-20-6 z" fill="#FFFFFF" {...ST} />
+      <Circle cx={50} cy={72} r={7} fill="#FFC93C" stroke={OUT} strokeWidth={2.5} />
+      <Path d="M34 40 q4-8 0-14 M50 36 q4-8 0-14 M66 40 q4-8 0-14" stroke="#9AA6B2" strokeWidth={3} strokeLinecap="round" fill="none" />
+    </G>
+  );
+}
+
+function Compass() {
+  return (
+    <G>
+      <Shadow rx={40} />
+      <Circle cx={60} cy={64} r={42} fill="#C9935A" {...ST} />
+      <Circle cx={60} cy={64} r={33} fill="#F2EEE8" {...ST} />
+      <Circle cx={60} cy={20} r={6} fill="#C9935A" {...ST} />
+      {[0, 90, 180, 270].map((a) => (
+        <Path key={a} d="M60 34 v6" stroke={OUT} strokeWidth={3} strokeLinecap="round" transform={`rotate(${a} 60 64)`} />
+      ))}
+      <Path d="M60 38 L68 64 L52 64 Z" fill="#F0524F" {...ST} />
+      <Path d="M60 90 L52 64 L68 64 Z" fill="#E8EDF2" {...ST} />
+      <Circle cx={60} cy={64} r={4} fill={OUT} />
+    </G>
+  );
+}
+
+function TrailMap() {
+  return (
+    <G>
+      <Shadow rx={48} />
+      <Path d="M12 30 L42 22 L78 30 L108 22 V96 L78 104 L42 96 L12 104 Z" fill="#E8DCC8" {...ST} />
+      <Path d="M42 22 V96 M78 30 V104" stroke="rgba(12,16,20,0.25)" strokeWidth={2} />
+      <Path d="M24 48 q14-10 28 0 q10 8 24-2 M28 62 q12-8 22 0 q10 6 20-2" stroke="#7BC62D" strokeWidth={3} fill="none" />
+      <Path d="M20 90 q20-10 30-28 q12-18 34-14 q12 2 16-12" stroke="#F0524F" strokeWidth={3.5} strokeDasharray="6 5" fill="none" strokeLinecap="round" />
+      <Path d="M92 28 l6 8 l-6 2 l-6-2 z" fill="#6E8BFF" stroke={OUT} strokeWidth={2} />
+      <Circle cx={20} cy={90} r={5} fill="#FFC93C" stroke={OUT} strokeWidth={2.5} />
+    </G>
+  );
+}
+
 const ART: Record<string, (() => ReactElement)[]> = {
   'manual-driving': [Car, Shifter],
   'car-care': [Tire, Battery],
   'tools-diy': [Drill, Toolbox],
   grill: [Kettle, Steak],
   'knots-camping': [Tent, RopeCoil],
+  'first-aid': [MedKit, Bandage],
+  'home-fixes': [House, Faucet],
+  kitchen: [KnifeBoard, Pan],
+  navigation: [Compass, TrailMap],
 };
 
 function sparkle(x: number, y: number, r: number) {

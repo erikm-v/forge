@@ -10,13 +10,14 @@ import { CraftArt } from '@/src/components/CraftArt';
 import { LessonVisual, hasLessonVisual } from '@/src/components/lesson/LessonVisual';
 import { fx, play, preloadSfx } from '@/src/audio/sfx';
 import { ProgressBar } from '@/src/components/ProgressBar';
-import { ChallengeRenderer, isArcade } from '@/src/games/ChallengeRenderer';
+import { ChallengeRenderer, gameLabel, isArcade } from '@/src/games/ChallengeRenderer';
 import type { GameResult } from '@/src/games/types';
-import { getUnit } from '@/src/modules';
+import { FINAL_PASS, drawFinalQuiz, getUnit } from '@/src/modules';
+import { Patch } from '@/src/components/Patch';
 import { useProgressStore } from '@/src/store/progressStore';
 import { colors, craftOf, fonts } from '@/src/theme';
 
-type Phase = 'lesson' | 'quiz' | 'challenge' | 'reward' | 'empty';
+type Phase = 'lesson' | 'quiz' | 'challenge' | 'between' | 'reward' | 'empty';
 
 export default function UnitFlowScreen() {
   const { moduleId, unitId, mode } = useLocalSearchParams<{ moduleId: string; unitId: string; mode?: string }>();
@@ -47,21 +48,34 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
   const [correctCount, setCorrectCount] = useState(0);
   const [result, setResult] = useState<GameResult | null>(null);
   const [xpGained, setXpGained] = useState(0);
+  const [failed, setFailed] = useState(false);
   const mainAction = useRef<() => void>(() => undefined);
+  const [round, setRound] = useState(0);
+  const [roundResults, setRoundResults] = useState<GameResult[]>([]);
 
   const unit = data.unit;
+  // a final exam draws a fresh mix of questions from the whole module each run
+  const [quiz] = useState(() => (data.unit.final ? drawFinalQuiz(data.module) : data.unit.quiz));
+  const rounds = [unit.challenge, ...(unit.gauntlet ?? [])];
+  const challenge = rounds[round];
   const craft = craftOf(data.module.id);
-  const totalSteps = unit.lessons.length + unit.quiz.length + 1;
+  const totalSteps = unit.lessons.length + quiz.length + rounds.length;
   const stepIndex =
-    phase === 'lesson' ? lessonIndex : phase === 'quiz' ? unit.lessons.length + quizIndex : phase === 'challenge' ? totalSteps - 1 : totalSteps;
+    phase === 'lesson'
+      ? lessonIndex
+      : phase === 'quiz'
+        ? unit.lessons.length + quizIndex
+        : phase === 'challenge' || phase === 'between'
+          ? unit.lessons.length + quiz.length + round
+          : totalSteps;
 
   useEffect(() => {
     preloadSfx(['correct', 'wrong', 'tap', 'step', 'win']);
   }, []);
 
   useEffect(() => {
-    if (phase === 'reward') fx.win();
-  }, [phase]);
+    if (phase === 'reward' && !failed) fx.win();
+  }, [phase, failed]);
 
   const choose = (i: number) => {
     if (verdict !== 'idle') return;
@@ -76,33 +90,49 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
-      if (phase !== 'quiz' && phase !== 'lesson') return;
+      if (phase !== 'quiz' && phase !== 'lesson' && phase !== 'between') return;
       if (phase === 'quiz' && verdict === 'idle' && /^[1-4]$/.test(e.key)) {
         const i = Number(e.key) - 1;
-        if (i < unit.quiz[quizIndex].options.length) chooseRef.current(i);
+        if (i < quiz[quizIndex].options.length) chooseRef.current(i);
       }
       if (e.key === 'Enter') mainAction.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, verdict, quizIndex, unit]);
+  }, [phase, verdict, quizIndex, quiz]);
 
   const mod = data.module;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace(arcade ? '/arcade' : '/'));
 
-  const finish = async (r: GameResult) => {
+  const finish = async (last: GameResult) => {
+    const all = [...roundResults, last];
+    if (round < rounds.length - 1) {
+      setRoundResults(all);
+      setPhase('between');
+      return;
+    }
+    const r: GameResult = {
+      score: Math.round(all.reduce((n, x) => n + x.score, 0) / all.length),
+      stars: Math.max(1, Math.round(all.reduce((n, x) => n + x.stars, 0) / all.length)),
+    };
+    setRoundResults(all);
     setResult(r);
     if (!arcade) {
-      const quizPct = unit.quiz.length ? correctCount / unit.quiz.length : 1;
+      const quizPct = quiz.length ? correctCount / quiz.length : 1;
+      if (unit.final && (quizPct * 100 + r.score) / 2 < FINAL_PASS) {
+        setFailed(true);
+        setPhase('reward');
+        return;
+      }
       const gained = await completeUnit(mod.id, unit.id, Math.round(quizPct * 50 + r.score * 0.5), r.stars);
       setXpGained(gained);
     }
     setPhase('reward');
   };
 
-  const question = unit.quiz[quizIndex];
-  const arcadeGame = isArcade(unit.challenge);
+  const question = quiz[quizIndex];
+  const arcadeGame = isArcade(challenge);
 
   let bar: ReactNode = null;
   let primary: () => void = () => undefined;
@@ -110,7 +140,7 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
     primary = () => {
       play('step');
       if (lessonIndex < unit.lessons.length - 1) setLessonIndex((i) => i + 1);
-      else setPhase(unit.quiz.length ? 'quiz' : 'challenge');
+      else setPhase(quiz.length ? 'quiz' : 'challenge');
     };
     bar = <FeedbackBar state="idle" label="Continue" onPress={primary} />;
   } else if (phase === 'quiz' && question) {
@@ -137,7 +167,7 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
       }
       setVerdict('idle');
       setSelected(null);
-      if (quizIndex < unit.quiz.length - 1) setQuizIndex((i) => i + 1);
+      if (quizIndex < quiz.length - 1) setQuizIndex((i) => i + 1);
       else setPhase('challenge');
     };
     bar = (
@@ -151,6 +181,15 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
         onPress={primary}
       />
     );
+  }
+
+  if (phase === 'between') {
+    primary = () => {
+      play('step');
+      setRound((n) => n + 1);
+      setPhase('challenge');
+    };
+    bar = <FeedbackBar state="idle" label={`Start round ${round + 2}`} onPress={primary} />;
   }
 
   useEffect(() => {
@@ -191,7 +230,7 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
 
       {phase === 'challenge' && arcadeGame ? (
         <View style={styles.arcadeFill}>
-          <ChallengeRenderer challenge={unit.challenge} accent={craft.main} moduleId={mod.id} onComplete={finish} />
+          <ChallengeRenderer key={round} challenge={challenge} accent={craft.main} moduleId={mod.id} onComplete={finish} />
         </View>
       ) : (
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scroll, phase === 'lesson' && styles.scrollFill]}>
@@ -245,7 +284,7 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
         {phase === 'quiz' && question && (
           <View style={styles.column}>
             <Text style={[styles.kicker, { color: colors.blue }]}>
-              DRILL {quizIndex + 1}/{unit.quiz.length}
+              DRILL {quizIndex + 1}/{quiz.length}
             </Text>
             <GlossaryText domain={mod.id} seen={seen} style={styles.question}>
               {question.prompt}
@@ -287,25 +326,76 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
 
         {phase === 'challenge' && !arcadeGame && (
           <View style={styles.challenge}>
-            <ChallengeRenderer challenge={unit.challenge} accent={craft.main} moduleId={mod.id} onComplete={finish} />
+            <ChallengeRenderer key={round} challenge={challenge} accent={craft.main} moduleId={mod.id} onComplete={finish} />
+          </View>
+        )}
+
+        {phase === 'between' && (
+          <View style={[styles.column, { alignItems: 'center', paddingTop: 20 }]}>
+            <Text style={[styles.kicker, { color: craft.main }]}>
+              {unit.final ? 'FINAL GAUNTLET' : 'NEXT ROUND'} · {round + 1}/{rounds.length} DONE
+            </Text>
+            <View style={styles.roundList}>
+              {rounds.map((c, i) => {
+                const res = roundResults[i];
+                const isNext = i === round + 1;
+                return (
+                  <View
+                    key={i}
+                    style={[
+                      styles.roundCard,
+                      { borderColor: res ? colors.goldShadow : isNext ? craft.main : colors.border, backgroundColor: isNext ? craft.soft : colors.surface },
+                    ]}
+                  >
+                    <View style={[styles.roundNum, { backgroundColor: res ? colors.gold : isNext ? craft.main : colors.locked }]}>
+                      <Text style={styles.roundNumText}>{i + 1}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.roundKind}>{gameLabel(c).toUpperCase()}</Text>
+                      <Text style={styles.roundTitle}>{c.title}</Text>
+                    </View>
+                    {res ? (
+                      <View style={{ flexDirection: 'row' }}>
+                        {[1, 2, 3].map((n) => (
+                          <StarIcon key={n} size={18} color={n <= res.stars ? colors.gold : colors.locked} />
+                        ))}
+                      </View>
+                    ) : isNext ? (
+                      <Text style={[styles.roundKind, { color: craft.main }]}>UP NEXT</Text>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
           </View>
         )}
 
         {phase === 'reward' && result && (
           <View style={[styles.column, { alignItems: 'center', paddingTop: insets.top + 40 }]}>
-            <CraftArt moduleId={mod.id} size={180} variant={1} mood="stoked" />
-            <Text style={styles.rewardTitle}>{arcade ? 'Run complete!' : 'Unit cleared!'}</Text>
+            <CraftArt moduleId={mod.id} size={180} variant={1} mood={failed ? 'worried' : 'stoked'} />
+            <Text style={styles.rewardTitle}>{arcade ? 'Run complete!' : failed ? 'Not yet!' : unit.final ? 'Section mastered!' : 'Unit cleared!'}</Text>
+            {unit.final && !arcade && !failed && (
+              <View style={{ alignItems: 'center', gap: 6 }}>
+                <Patch moduleId={mod.id} label={mod.patchLabel} earned size={120} />
+                <Text style={[styles.kicker, { color: colors.gold }]}>{mod.patchLabel} PATCH EARNED</Text>
+              </View>
+            )}
             <View style={{ flexDirection: 'row', gap: 10, marginVertical: 10 }}>
               {[1, 2, 3].map((n) => (
                 <StarIcon key={n} size={n === 2 ? 64 : 50} color={n <= result.stars ? colors.gold : colors.locked} />
               ))}
             </View>
             <View style={styles.rewardTiles}>
-              {!arcade && <RewardTile color={colors.gold} label="TOTAL XP" value={`+${xpGained}`} icon={<BoltIcon size={26} />} />}
-              {!arcade && unit.quiz.length > 0 && <RewardTile color={colors.green} label="ACCURACY" value={`${Math.round((correctCount / unit.quiz.length) * 100)}%`} />}
-              <RewardTile color={craft.main} label="CHALLENGE" value={`${result.score}%`} />
+              {!arcade && !failed && <RewardTile color={colors.gold} label="TOTAL XP" value={`+${xpGained}`} icon={<BoltIcon size={26} />} />}
+              {!arcade && quiz.length > 0 && <RewardTile color={colors.green} label="ACCURACY" value={`${Math.round((correctCount / quiz.length) * 100)}%`} />}
+              <RewardTile color={craft.main} label={rounds.length > 1 ? 'GAUNTLET' : 'CHALLENGE'} value={`${result.score}%`} />
             </View>
-            <ChunkyButton label="Continue" variant="green" size="lg" onPress={() => router.replace(arcade ? '/arcade' : '/')} style={{ alignSelf: 'stretch', marginTop: 24 }} />
+            {failed && (
+              <Text style={[styles.body, { textAlign: 'center' }]}>
+                You need {FINAL_PASS}% overall (quiz and minigames together) to pass the final. Review the units and take it again.
+              </Text>
+            )}
+            <ChunkyButton label={failed ? 'Back to path' : 'Continue'} variant={failed ? 'orange' : 'green'} size="lg" onPress={() => router.replace(arcade ? '/arcade' : '/')} style={{ alignSelf: 'stretch', marginTop: 24 }} />
           </View>
         )}
 
@@ -408,6 +498,12 @@ const styles = StyleSheet.create({
   optKeyText: { fontFamily: fonts.heavy, fontSize: 14, color: colors.textMute },
   optText: { flex: 1, fontFamily: fonts.bold, fontSize: 18, color: colors.text },
   body: { fontFamily: fonts.medium, fontSize: 16, color: colors.textDim, lineHeight: 23 },
+  roundList: { alignSelf: 'stretch', gap: 10 },
+  roundCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderBottomWidth: 5, borderRadius: 16, padding: 14 },
+  roundNum: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  roundNumText: { fontFamily: fonts.black, fontSize: 16, color: '#0C1014' },
+  roundKind: { fontFamily: fonts.heavy, fontSize: 11, letterSpacing: 1.5, color: colors.textMute },
+  roundTitle: { fontFamily: fonts.black, fontSize: 17, color: colors.text },
   rewardTitle: { fontFamily: fonts.brand, fontSize: 36, color: colors.gold, textAlign: 'center', marginTop: 10 },
   rewardTiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', alignSelf: 'stretch' },
   rTile: { flexGrow: 1, flexBasis: 140, maxWidth: 220, borderRadius: 18, borderWidth: 3, overflow: 'hidden' },

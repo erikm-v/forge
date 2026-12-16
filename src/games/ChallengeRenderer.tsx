@@ -15,11 +15,31 @@ import { ZonesGame } from './zones/ZonesGame';
 import { FlareGame } from './flare/FlareGame';
 import { ToolsGame } from './tools/ToolsGame';
 import { MeasureGame } from './measure/MeasureGame';
+import { SortGame } from './data/SortGame';
+import { MatchGame } from './data/MatchGame';
+import { GaugeGame } from './data/GaugeGame';
+import { RapidGame } from './data/RapidGame';
+import { OddOneGame } from './data/OddOneGame';
 import type { GameResult } from './types';
 
 type Props = { challenge: Challenge; accent: string; moduleId: string; onComplete: (r: GameResult) => void };
 
 const MINI: MiniKind[] = ['hitch', 'fire', 'fluids', 'zones', 'flare', 'tools', 'measure'];
+
+const DATA_TITLES: Record<string, string> = {
+  sort: 'Bin Sort',
+  match: 'Pair Up',
+  gauge: 'Dial It In',
+  rapid: 'Rapid Fire',
+  oddone: 'Odd One Out',
+  sequence: 'In Order',
+  identify: 'Spot Them',
+};
+
+/** Short game-type label for a challenge, shown on the final-exam round cards. */
+export function gameLabel(challenge: Challenge) {
+  return DATA_TITLES[challenge.kind] ?? 'Hands-on';
+}
 
 export function isArcade(challenge: Challenge) {
   return (
@@ -65,6 +85,16 @@ function renderChallenge({ challenge, accent, moduleId, onComplete }: Props) {
       return <SequenceGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
     case 'identify':
       return <IdentifyGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'sort':
+      return <SortGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'match':
+      return <MatchGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'gauge':
+      return <GaugeGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'rapid':
+      return <RapidGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'oddone':
+      return <OddOneGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
   }
 }
 
