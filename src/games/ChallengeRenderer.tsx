@@ -20,11 +20,30 @@ import { MatchGame } from './data/MatchGame';
 import { GaugeGame } from './data/GaugeGame';
 import { RapidGame } from './data/RapidGame';
 import { OddOneGame } from './data/OddOneGame';
+import { DashGame } from './dash/DashGame';
+import { TreadGame } from './tread/TreadGame';
+import { ProbeGame } from './probe/ProbeGame';
+import { StormGame } from './storm/StormGame';
+import { SceneGame } from './scene/SceneGame';
+import { TourniquetGame } from './tourniquet/TourniquetGame';
+import { BurnGame } from './burn/BurnGame';
+import { CprGame } from './cpr/CprGame';
+import { SplintGame } from './splint/SplintGame';
+import { ShutoffGame } from './shutoff/ShutoffGame';
+import { BreakerGame } from './breaker/BreakerGame';
+import { PlungerGame } from './plunger/PlungerGame';
+import { CaulkGame } from './caulk/CaulkGame';
+import { DoorGame } from './door/DoorGame';
+import { TopoGame } from './topo/TopoGame';
+import { CompassGame } from './compass/CompassGame';
+import { BearingGame } from './bearing/BearingGame';
+import { SkyGame } from './sky/SkyGame';
+import { LostGame } from './lost/LostGame';
 import type { GameResult } from './types';
 
 type Props = { challenge: Challenge; accent: string; moduleId: string; onComplete: (r: GameResult) => void };
 
-const MINI: MiniKind[] = ['hitch', 'fire', 'fluids', 'zones', 'flare', 'tools', 'measure'];
+const MINI: MiniKind[] = ['hitch', 'fire', 'fluids', 'zones', 'flare', 'tools', 'measure', 'dash', 'tread', 'probe', 'storm', 'scene', 'tourniquet', 'burn', 'cpr', 'splint', 'shutoff', 'breaker', 'plunger', 'caulk', 'door', 'topo', 'compass', 'bearing', 'sky', 'lost'];
 
 const DATA_TITLES: Record<string, string> = {
   sort: 'Bin Sort',
@@ -81,6 +100,44 @@ function renderChallenge({ challenge, accent, moduleId, onComplete }: Props) {
       return <ToolsGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
     case 'measure':
       return <MeasureGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'dash':
+      return <DashGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'tread':
+      return <TreadGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'probe':
+      return <ProbeGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'storm':
+      return <StormGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'scene':
+      return <SceneGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'tourniquet':
+      return <TourniquetGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'burn':
+      return <BurnGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'cpr':
+      return <CprGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'splint':
+      return <SplintGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'shutoff':
+      return <ShutoffGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'breaker':
+      return <BreakerGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'plunger':
+      return <PlungerGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'caulk':
+      return <CaulkGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'door':
+      return <DoorGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'topo':
+      return <TopoGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'compass':
+      return <CompassGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'bearing':
+      return <BearingGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'sky':
+      return <SkyGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'lost':
+      return <LostGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
     case 'sequence':
       return <SequenceGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
     case 'identify':

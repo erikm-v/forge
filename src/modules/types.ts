@@ -61,8 +61,8 @@ export type LessonSlide = {
   points?: string[];
   /** Optional one-liner, about 12 words max. */
   tip?: string;
-  /** Animated diagram shown as the slide hero. */
-  visual?: LessonVisualId;
+  /** Animated diagram shown as the slide hero (built-in id, or one from an extra visuals file). */
+  visual?: LessonVisualId | (string & {});
   /** Fallback craft illustration (0 or 1) when there is no visual. */
   artVariant?: number;
 };
@@ -141,7 +141,33 @@ export type TireChallenge = {
 };
 
 /** Newer hands-on minigames that only need a variant id. */
-export type MiniKind = 'hitch' | 'fire' | 'fluids' | 'zones' | 'flare' | 'tools' | 'measure';
+export type MiniKind =
+  | 'hitch'
+  | 'fire'
+  | 'fluids'
+  | 'zones'
+  | 'flare'
+  | 'tools'
+  | 'measure'
+  | 'dash'
+  | 'tread'
+  | 'probe'
+  | 'storm'
+  | 'scene'
+  | 'tourniquet'
+  | 'burn'
+  | 'cpr'
+  | 'splint'
+  | 'shutoff'
+  | 'breaker'
+  | 'plunger'
+  | 'caulk'
+  | 'door'
+  | 'topo'
+  | 'compass'
+  | 'bearing'
+  | 'sky'
+  | 'lost';
 
 export type MiniChallenge = {
   kind: MiniKind;

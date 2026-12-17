@@ -288,36 +288,6 @@ function Faucet() {
   );
 }
 
-function KnifeBoard() {
-  return (
-    <G>
-      <Shadow rx={48} />
-      <Rect x={10} y={70} width={100} height={34} rx={8} fill="#C9935A" {...ST} />
-      <Circle cx={98} cy={80} r={4} fill="#8A5E33" stroke={OUT} strokeWidth={2} />
-      <Path d="M20 62 L82 40 q12-4 14 4 q2 6-10 10 L24 70 z" fill="#E8EDF2" {...ST} />
-      <Path d="M20 62 L6 68 q-4 2-2 6 q2 3 6 1 L24 70 z" fill={DARK} {...ST} />
-      <Circle cx={36} cy={86} r={7} fill="#F0524F" {...ST} />
-      <Circle cx={52} cy={88} r={6} fill="#7BC62D" {...ST} />
-      <Circle cx={66} cy={86} r={6} fill="#FFC93C" {...ST} />
-    </G>
-  );
-}
-
-function Pan() {
-  return (
-    <G>
-      <Shadow rx={46} />
-      <Path d="M80 72 L114 58" stroke={OUT} strokeWidth={10} strokeLinecap="round" />
-      <Path d="M80 72 L114 58" stroke={DARK} strokeWidth={5} strokeLinecap="round" />
-      <Ellipse cx={50} cy={76} rx={40} ry={22} fill={DARK} {...ST} />
-      <Ellipse cx={50} cy={74} rx={32} ry={16} fill="#3A434C" />
-      <Path d="M30 74 q-2-10 12-12 q8-8 18 0 q14 0 10 12 q-6 8-20 6 q-18 2-20-6 z" fill="#FFFFFF" {...ST} />
-      <Circle cx={50} cy={72} r={7} fill="#FFC93C" stroke={OUT} strokeWidth={2.5} />
-      <Path d="M34 40 q4-8 0-14 M50 36 q4-8 0-14 M66 40 q4-8 0-14" stroke="#9AA6B2" strokeWidth={3} strokeLinecap="round" fill="none" />
-    </G>
-  );
-}
-
 function Compass() {
   return (
     <G>
@@ -357,7 +327,6 @@ const ART: Record<string, (() => ReactElement)[]> = {
   'knots-camping': [Tent, RopeCoil],
   'first-aid': [MedKit, Bandage],
   'home-fixes': [House, Faucet],
-  kitchen: [KnifeBoard, Pan],
   navigation: [Compass, TrailMap],
 };
 

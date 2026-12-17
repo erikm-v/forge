@@ -1,7 +1,6 @@
 import { carGlossary } from './glossary/car';
 import { firstAidGlossary } from './glossary/firstAid';
 import { homeGlossary } from './glossary/home';
-import { kitchenGlossary } from './glossary/kitchen';
 import { navigationGlossary } from './glossary/navigation';
 import { drivingGlossary } from './glossary/driving';
 import { grillGlossary } from './glossary/grill';
@@ -173,7 +172,7 @@ const BASE: GlossaryEntry[] = [
   { key: 'plumb', term: 'Plumb', domain: TD, names: ['plumb'], def: 'Perfectly vertical, as a hanging weight line would show.' },
 ];
 
-export const GLOSSARY: GlossaryEntry[] = [...BASE, ...knotsGlossary, ...grillGlossary, ...carGlossary, ...toolsGlossary, ...drivingGlossary, ...firstAidGlossary, ...homeGlossary, ...kitchenGlossary, ...navigationGlossary];
+export const GLOSSARY: GlossaryEntry[] = [...BASE, ...knotsGlossary, ...grillGlossary, ...carGlossary, ...toolsGlossary, ...drivingGlossary, ...firstAidGlossary, ...homeGlossary, ...navigationGlossary];
 
 const byKey = new Map<string, GlossaryEntry[]>();
 for (const g of GLOSSARY) byKey.set(g.key, [...(byKey.get(g.key) ?? []), g]);

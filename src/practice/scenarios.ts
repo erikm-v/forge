@@ -11,10 +11,29 @@ import { zonesVariants } from '../games/zones/variants';
 import { flareVariants } from '../games/flare/variants';
 import { toolsVariants } from '../games/tools/variants';
 import { measureVariants } from '../games/measure/variants';
+import { dashVariants } from '../games/dash/variants';
+import { treadVariants } from '../games/tread/variants';
+import { probeVariants } from '../games/probe/variants';
+import { stormVariants } from '../games/storm/variants';
+import { sceneVariants } from '../games/scene/variants';
+import { tourniquetVariants } from '../games/tourniquet/variants';
+import { burnVariants } from '../games/burn/variants';
+import { cprVariants } from '../games/cpr/variants';
+import { splintVariants } from '../games/splint/variants';
+import { shutoffVariants } from '../games/shutoff/variants';
+import { breakerVariants } from '../games/breaker/variants';
+import { plungerVariants } from '../games/plunger/variants';
+import { caulkVariants } from '../games/caulk/variants';
+import { doorVariants } from '../games/door/variants';
+import { topoVariants } from '../games/topo/variants';
+import { compassVariants } from '../games/compass/variants';
+import { bearingVariants } from '../games/bearing/variants';
+import { skyVariants } from '../games/sky/variants';
+import { lostVariants } from '../games/lost/variants';
 import type { VariantMeta } from '../games/variants';
 import type { Challenge, DriveMission } from '../modules/types';
 
-export type ScenarioKind = 'drive' | 'grill' | 'jump' | 'tire' | 'drill' | 'knot' | 'hitch' | 'fire' | 'fluids' | 'zones' | 'flare' | 'tools' | 'measure';
+export type ScenarioKind = 'drive' | 'grill' | 'jump' | 'tire' | 'drill' | 'knot' | 'hitch' | 'fire' | 'fluids' | 'zones' | 'flare' | 'tools' | 'measure' | 'dash' | 'tread' | 'probe' | 'storm' | 'scene' | 'tourniquet' | 'burn' | 'cpr' | 'splint' | 'shutoff' | 'breaker' | 'plunger' | 'caulk' | 'door' | 'topo' | 'compass' | 'bearing' | 'sky' | 'lost';
 
 export type Scenario = {
   id: string;
@@ -45,9 +64,28 @@ export const KIND_INFO: Record<ScenarioKind, { label: string; moduleId: string; 
   flare: { label: 'Flare-ups', moduleId: 'grill', unitId: 'gr-3' },
   tools: { label: 'Tool ID', moduleId: 'tools-diy', unitId: 'td-1' },
   measure: { label: 'Measure & cut', moduleId: 'tools-diy', unitId: 'td-2' },
+  dash: { label: 'Dash lights', moduleId: 'car-care', unitId: 'cc-4' },
+  tread: { label: 'Tread & brakes', moduleId: 'car-care', unitId: 'cc-5' },
+  probe: { label: 'Thermometer', moduleId: 'grill', unitId: 'gr-4' },
+  storm: { label: 'Storm & water', moduleId: 'knots-camping', unitId: 'kn-5' },
+  scene: { label: 'Scene & DRSABCD', moduleId: 'first-aid', unitId: 'fa-1' },
+  tourniquet: { label: 'Bleeding', moduleId: 'first-aid', unitId: 'fa-2' },
+  burn: { label: 'Burns', moduleId: 'first-aid', unitId: 'fa-3' },
+  cpr: { label: 'CPR & choking', moduleId: 'first-aid', unitId: 'fa-4' },
+  splint: { label: 'Splints & heat', moduleId: 'first-aid', unitId: 'fa-5' },
+  shutoff: { label: 'Shutoffs', moduleId: 'home-fixes', unitId: 'hf-1' },
+  breaker: { label: 'Breakers', moduleId: 'home-fixes', unitId: 'hf-2' },
+  plunger: { label: 'Clogs', moduleId: 'home-fixes', unitId: 'hf-3' },
+  caulk: { label: 'Leaks & caulk', moduleId: 'home-fixes', unitId: 'hf-4' },
+  door: { label: 'Doors & fixtures', moduleId: 'home-fixes', unitId: 'hf-5' },
+  topo: { label: 'Topo map', moduleId: 'navigation', unitId: 'nv-1' },
+  compass: { label: 'Compass', moduleId: 'navigation', unitId: 'nv-2' },
+  bearing: { label: 'Bearings', moduleId: 'navigation', unitId: 'nv-3' },
+  sky: { label: 'Sun & stars', moduleId: 'navigation', unitId: 'nv-4' },
+  lost: { label: 'Lost & found', moduleId: 'navigation', unitId: 'nv-5' },
 };
 
-export const KIND_ORDER: ScenarioKind[] = ['drive', 'knot', 'hitch', 'fire', 'tire', 'fluids', 'jump', 'zones', 'grill', 'flare', 'tools', 'measure', 'drill'];
+export const KIND_ORDER: ScenarioKind[] = ['drive', 'knot', 'hitch', 'fire', 'tire', 'fluids', 'jump', 'zones', 'grill', 'flare', 'tools', 'measure', 'drill', 'dash', 'tread', 'probe', 'storm', 'scene', 'tourniquet', 'burn', 'cpr', 'splint', 'shutoff', 'breaker', 'plunger', 'caulk', 'door', 'topo', 'compass', 'bearing', 'sky', 'lost'];
 
 function fromVariants(kind: ScenarioKind, list: VariantMeta[]): Scenario[] {
   const info = KIND_INFO[kind];
@@ -80,6 +118,25 @@ export const scenarios: Scenario[] = [
   ...fromVariants('flare', flareVariants),
   ...fromVariants('tools', toolsVariants),
   ...fromVariants('measure', measureVariants),
+  ...fromVariants('dash', dashVariants),
+  ...fromVariants('tread', treadVariants),
+  ...fromVariants('probe', probeVariants),
+  ...fromVariants('storm', stormVariants),
+  ...fromVariants('scene', sceneVariants),
+  ...fromVariants('tourniquet', tourniquetVariants),
+  ...fromVariants('burn', burnVariants),
+  ...fromVariants('cpr', cprVariants),
+  ...fromVariants('splint', splintVariants),
+  ...fromVariants('shutoff', shutoffVariants),
+  ...fromVariants('breaker', breakerVariants),
+  ...fromVariants('plunger', plungerVariants),
+  ...fromVariants('caulk', caulkVariants),
+  ...fromVariants('door', doorVariants),
+  ...fromVariants('topo', topoVariants),
+  ...fromVariants('compass', compassVariants),
+  ...fromVariants('bearing', bearingVariants),
+  ...fromVariants('sky', skyVariants),
+  ...fromVariants('lost', lostVariants),
 ];
 
 export function scenariosForKind(kind: ScenarioKind) {
@@ -110,6 +167,6 @@ export function challengeForScenario(s: Scenario): Challenge {
     case 'knot':
       return { kind: 'knot', title: s.title, instruction: s.blurb, variant: s.variant, steps: KNOT_STEPS, correctOrder: KNOT_STEPS.map((k) => k.id) };
     default:
-      return { kind: s.kind, title: s.title, instruction: s.blurb, variant: s.variant };
+      return { kind: s.kind, title: s.title, instruction: s.blurb, variant: s.variant } as Challenge;
   }
 }

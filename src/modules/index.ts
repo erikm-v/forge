@@ -1,7 +1,6 @@
 import { carCare } from './carCare';
 import { firstAid } from './firstAid';
 import { homeFixes } from './homeFixes';
-import { kitchen } from './kitchen';
 import { navigation } from './navigation';
 import { grill } from './grill';
 import { knots } from './knots';
@@ -50,7 +49,6 @@ export const modules: ModuleDef[] = [
   knots,
   firstAid,
   homeFixes,
-  kitchen,
   navigation,
 ].map(withFinal);
 

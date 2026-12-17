@@ -8,6 +8,16 @@ import { grillVisuals } from './visuals/grill';
 import { VH, VW, type VP, useClock } from './visuals/kit';
 import { knotVisuals } from './visuals/knots';
 import { toolVisuals } from './visuals/tools';
+import { carExtraVisuals } from './visuals/carExtra';
+import { outdoorExtraVisuals } from './visuals/outdoorExtra';
+import { firstAidAVisuals } from './visuals/firstAidA';
+import { firstAidBVisuals } from './visuals/firstAidB';
+import { homeAVisuals } from './visuals/homeA';
+import { homeBVisuals } from './visuals/homeB';
+import { navAVisuals } from './visuals/navA';
+import { navBVisuals } from './visuals/navB';
+import { driveToolsVisuals } from './visuals/driveTools';
+
 
 const VISUALS = {
   ...drivingVisuals,
@@ -18,14 +28,28 @@ const VISUALS = {
   ...campVisuals,
 } satisfies Record<LessonVisualId, ComponentType<VP>>;
 
+/** Built-in visuals plus the per-topic extra files (keyed by plain string ids). */
+const ALL: Record<string, ComponentType<VP>> = {
+  ...VISUALS,
+  ...carExtraVisuals,
+  ...outdoorExtraVisuals,
+  ...firstAidAVisuals,
+  ...firstAidBVisuals,
+  ...homeAVisuals,
+  ...homeBVisuals,
+  ...navAVisuals,
+  ...navBVisuals,
+  ...driveToolsVisuals,
+};
+
 export type { LessonVisualId };
 
-export function hasLessonVisual(id: string | undefined): id is LessonVisualId {
-  return !!id && id in VISUALS;
+export function hasLessonVisual(id: string | undefined): id is string {
+  return !!id && id in ALL;
 }
 
 type Props = {
-  id: LessonVisualId;
+  id: string;
   /** Rendered width in px; height follows the 4:3 viewBox. */
   size: number;
 };
@@ -33,7 +57,7 @@ type Props = {
 /** Looping animated diagram for a lesson slide. Remount (key by id) to restart the loop. */
 export function LessonVisual({ id, size }: Props) {
   const t = useClock(30);
-  const Scene = VISUALS[id];
+  const Scene = ALL[id];
   return (
     <Svg width={size} height={(size * VH) / VW} viewBox={`0 0 ${VW} ${VH}`}>
       <Scene t={t} />

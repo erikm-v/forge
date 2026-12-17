@@ -227,15 +227,6 @@ export function HouseIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
   );
 }
 
-export function KnifeIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M21 3c-3 0-9 5-12.5 9.5l3 3C16 12 21 6 21 3z" fill={color} />
-      <Path d="m9.5 14.5-6 6" stroke={color} strokeWidth={3.4} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
 export function CompassIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -262,8 +253,6 @@ export function CraftIcon({ moduleId, ...props }: IconProps & { moduleId: string
       return <CrossIcon {...props} />;
     case 'home-fixes':
       return <HouseIcon {...props} />;
-    case 'kitchen':
-      return <KnifeIcon {...props} />;
     case 'navigation':
       return <CompassIcon {...props} />;
     default:
@@ -287,8 +276,6 @@ export function craftIcon(moduleId: string) {
       return CrossIcon;
     case 'home-fixes':
       return HouseIcon;
-    case 'kitchen':
-      return KnifeIcon;
     case 'navigation':
       return CompassIcon;
     default:

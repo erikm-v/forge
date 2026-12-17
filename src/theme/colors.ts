@@ -41,7 +41,6 @@ export const craftColors: Record<string, Craft> = {
   'knots-camping': { main: '#7BC62D', shadow: '#55901A', soft: '#1E2E14' },
   'first-aid': { main: '#FF6B9A', shadow: '#C23E6A', soft: '#3A1826' },
   'home-fixes': { main: '#A98BF5', shadow: '#7457C9', soft: '#261E3A' },
-  kitchen: { main: '#3FD0B8', shadow: '#1E9682', soft: '#123330' },
   navigation: { main: '#6E8BFF', shadow: '#4560CC', soft: '#182040' },
 };
 
