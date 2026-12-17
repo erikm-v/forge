@@ -29,4 +29,26 @@ export const navigationGlossary: GlossaryEntry[] = [
   // lost
   { key: 'nv-stop', term: 'STOP', domain: NV, names: ['stop method', 'stop rule'], def: 'What to do when lost: Stop, Think, Observe, Plan.' },
   { key: 'nv-trip-plan', term: 'Trip plan', domain: NV, names: ['trip plan'], def: 'Your route, group and return time, left with someone who will call for help if you are late.' },
+  // natural navigation (sky game)
+  { key: 'nv-pointer-stars', term: 'Pointer stars', domain: NV, names: ['pointer stars', 'pointers', 'dubhe', 'merak'], def: 'Dubhe and Merak, the two Big Dipper bowl stars opposite the handle. Go about 5 times their gap to reach Polaris.' },
+  { key: 'nv-big-dipper', term: 'Big Dipper', domain: NV, names: ['big dipper', 'dipper'], def: 'Seven bright stars shaped like a pan with a handle. Part of Ursa Major; it circles Polaris all night.' },
+  { key: 'nv-cassiopeia', term: 'Cassiopeia', domain: NV, names: ['cassiopeia'], def: 'A W (or M) of five stars on the opposite side of Polaris from the Big Dipper, about the same distance away.' },
+  { key: 'nv-southern-cross', term: 'Southern Cross', domain: NV, names: ['southern cross', 'crux'], def: 'Four bright stars in a kite-shaped cross. Extend its long axis about 4.5 times to reach the south celestial pole.' },
+  { key: 'nv-solar-noon', term: 'Solar noon', domain: NV, names: ['solar noon', 'local midday'], def: 'When the sun is highest and due south (north of the tropics). Often near 1 pm on daylight saving time.' },
+  // lost & found (lost game)
+  { key: 'nv-ground-signal', term: 'Ground-to-air signal', domain: NV, names: ['ground-to-air', 'ground signal', 'ground sign'], def: 'A big symbol laid out in the open: V means need assistance, X means need medical help, SOS means distress.' },
+  { key: 'nv-clearing', term: 'Open clearing', domain: NV, names: ['clearing'], def: 'Open ground with no tree cover. Aircraft can see you, your signals and your smoke here.' },
+  { key: 'nv-drainage', term: 'Drainage', domain: NV, names: ['drainage', 'drainages'], def: 'A gully or valley where water runs downhill. Easy to follow down, but it can end at cliffs or thick brush, and cold air pools there.' },
+  { key: 'nv-lee', term: 'Lee side', domain: NV, names: ['lee side', 'downwind side'], def: 'The sheltered side of a rock, ridge or tree, away from the wind.' },
+  { key: 'nv-signal-mirror', term: 'Signal mirror', domain: NV, names: ['signal mirror', 'mirror flash'], def: 'A small mirror that bounces sunlight at aircraft or searchers. A flash can be seen many miles away.' },
+  { key: 'nv-airplane-mode', term: 'Airplane mode', domain: NV, names: ['airplane mode'], def: 'Turns the phone radio off. A phone hunting for weak signal drains fast; airplane mode saves battery between tries.' },
+  // map reading & bearings (topo, compass, bearing games)
+  { key: 'nv-index-contour', term: 'Index contour', domain: NV, names: ['index contour', 'index contours', 'index lines'], def: 'Every fifth contour, drawn thicker and labelled with its height. Count lines from it to read elevation.' },
+  { key: 'nv-saddle', term: 'Saddle', domain: NV, names: ['saddle', 'saddles', 'col'], def: 'The low point on a ridge between two summits. Contours form an hourglass shape.' },
+  { key: 'nv-spot-height', term: 'Spot height', domain: NV, names: ['spot height', 'spot elevation'], def: 'A printed elevation at an exact point, often a summit marked with a triangle.' },
+  { key: 'nv-profile', term: 'Cross-section profile', domain: NV, names: ['profile', 'cross-section', 'cross section'], def: 'A side view of the ground along a line, plotted from where the line crosses each contour.' },
+  { key: 'nv-red-in-shed', term: 'Red in the shed', domain: NV, names: ['red in the shed'], def: 'The red north end of the needle sitting inside the orienting arrow. The white end inside means you face 180 degrees wrong.' },
+  { key: 'nv-aim-off', term: 'Aim off', domain: NV, names: ['aim off', 'aiming off', 'aim-off'], def: 'Aiming deliberately 5 to 15 degrees to one side of a target on a line feature, so you know which way to turn.' },
+  { key: 'nv-pace-count', term: 'Pace count', domain: NV, names: ['pace count', 'pacing', 'double paces'], def: 'Counting double paces to judge distance. Roughly 60 to 70 per 100 m on flat ground; measure your own.' },
 ];
+

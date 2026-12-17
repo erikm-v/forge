@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChunkyButton } from '@/src/components/ChunkyButton';
-import { BookIcon, FuelIcon, GamepadIcon, StarIcon, TrophyIcon, CraftIcon } from '@/src/components/Icons';
+import { FuelIcon, GamepadIcon, StarIcon, TrophyIcon, CraftIcon } from '@/src/components/Icons';
 import { CraftArt } from '@/src/components/CraftArt';
 import { HexBlock } from '@/src/components/Hex';
 import { PathNode } from '@/src/components/PathNode';
@@ -89,7 +89,7 @@ export default function LearnScreen() {
                     const off = OFFSETS[(ui + mi * 2) % OFFSETS.length] * step;
                     const key = `${mod.id}/${u.id}`;
                     const isSel = selected === key;
-                    const challengeIcon = u.challenge.kind === 'sequence' || u.challenge.kind === 'identify' ? <BookIcon size={32} color={OUT} /> : <GamepadIcon size={36} color={OUT} />;
+                    const challengeIcon = <GamepadIcon size={36} color={OUT} />;
                     return (
                       <View key={u.id} style={{ width: '100%', alignItems: 'center', marginTop: ui === 0 ? 34 : 14, zIndex: isSel ? 10 : 1 }}>
                         <View style={{ transform: [{ translateX: off }] }}>

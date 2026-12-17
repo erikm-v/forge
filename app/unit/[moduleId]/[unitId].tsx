@@ -314,9 +314,8 @@ function UnitFlow({ data, arcade }: { data: NonNullable<ReturnType<typeof getUni
                     <View style={[styles.optKey, { borderColor: on ? colors.blue : colors.border }]}>
                       <Text style={[styles.optKeyText, on && { color: colors.blue }]}>{i + 1}</Text>
                     </View>
-                    <GlossaryText domain={mod.id} seen={seen} style={styles.optText}>
-                      {opt}
-                    </GlossaryText>
+                    {/* plain text: a glossary link here would swallow the tap meant for the answer */}
+                    <Text style={styles.optText}>{opt}</Text>
                   </Pressable>
                 );
               })}

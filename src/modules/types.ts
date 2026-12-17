@@ -83,21 +83,6 @@ export type DriveChallenge = {
   mission: DriveMission;
 };
 
-export type SequenceChallenge = {
-  kind: 'sequence';
-  title: string;
-  instruction: string;
-  steps: { id: string; label: string }[];
-  correctOrder: string[];
-};
-
-export type IdentifyChallenge = {
-  kind: 'identify';
-  title: string;
-  instruction: string;
-  items: { id: string; label: string; correct: boolean }[];
-};
-
 export type KnotChallenge = {
   kind: 'knot';
   title: string;
@@ -177,74 +162,9 @@ export type MiniChallenge = {
   variant?: string;
 };
 
-/** Bin Sort: items appear one at a time; tap the bin each belongs in before time runs out. */
-export type SortChallenge = {
-  kind: 'sort';
-  title: string;
-  instruction: string;
-  /** two bin labels, e.g. ['Safe', 'Unsafe'] */
-  bins: [string, string];
-  /** 8-14 items; `bin` is the index into `bins`; `why` shown when missed */
-  items: { label: string; bin: 0 | 1; why?: string }[];
-};
-
-/** Pair Up: tap a card on the left, then its partner on the right. */
-export type MatchChallenge = {
-  kind: 'match';
-  title: string;
-  instruction: string;
-  /** 5-8 pairs; `a` is short (term), `b` is its partner (meaning / use), both under ~40 chars */
-  pairs: { a: string; b: string }[];
-};
-
-/** Dial It In: drag a gauge to the right value each round. */
-export type GaugeChallenge = {
-  kind: 'gauge';
-  title: string;
-  instruction: string;
-  rounds: {
-    prompt: string;
-    /** unit suffix, e.g. 'psi', '°C', 'rpm', 'cm' */
-    unit: string;
-    min: number;
-    max: number;
-    step: number;
-    /** inclusive [low, high] band that counts as correct */
-    target: [number, number];
-    why: string;
-  }[];
-};
-
-/** Rapid Fire: true/false statements against a shrinking timer. */
-export type RapidChallenge = {
-  kind: 'rapid';
-  title: string;
-  instruction: string;
-  /** 8-14 statements */
-  statements: { text: string; truth: boolean; why: string }[];
-};
-
-/** Odd One Out: each round shows 4 options; tap the one that doesn't belong. */
-export type OddOneChallenge = {
-  kind: 'oddone';
-  title: string;
-  instruction: string;
-  /** 4-6 rounds, each with exactly 4 options; `odd` is the index of the odd one */
-  rounds: { options: string[]; odd: number; why: string }[];
-};
-
-export type DataGameKind = 'sort' | 'match' | 'gauge' | 'rapid' | 'oddone';
-
 export type Challenge =
-  | SortChallenge
-  | MatchChallenge
-  | GaugeChallenge
-  | RapidChallenge
-  | OddOneChallenge
   | MiniChallenge
   | DriveChallenge
-  | SequenceChallenge
-  | IdentifyChallenge
   | KnotChallenge
   | GrillChallenge
   | DrillChallenge

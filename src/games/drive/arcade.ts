@@ -237,9 +237,11 @@ function tickRevMatch(_def: MissionDef, run: MissionRun, s: DriveState, input: D
   n.lastGear = s.gear;
   if (n.pending && s.gear > 0 && engagement(input.clutch, s.car) > 0.1) {
     n.pending = 0;
-    const diff = rpmOf(s) - wheelRpm(s);
+    const target = wheelRpm(s);
+    const diff = rpmOf(s) - target;
     n.lastDiff = diff;
-    if (Math.abs(diff) < 450) {
+    // a real driver feels ~500 rpm of mismatch as smooth; allow a bit more at higher revs where the needle moves fast
+    if (Math.abs(diff) < Math.max(500, target * 0.15)) {
       n.smooth = (n.smooth ?? 0) + 1;
       cue(run, 'SMOOTH', GREEN, 'correct');
     } else {
@@ -473,7 +475,7 @@ export const arcadeMissions: MissionDef[] = [
       if (s.engineOn && rpmOf(s) > 3200 && input.throttle > 0.3) return ['High revs waste fuel. Shift up earlier.', 'worried'];
       return null;
     },
-    rpmBand: [1600, 2600],
+    rpmBand: [1800, 2600],
   },
   {
     id: 'revMatch',
@@ -549,6 +551,7 @@ export const arcadeMissions: MissionDef[] = [
     trailer: true,
     car: { mass: 2600 },
     winBurst: 'HAULED!',
+    rpmBand: [2000, 2500],
     objectives: [
       { id: 'start', label: 'Start the engine' },
       { id: 'first', label: 'Select 1st gear' },
@@ -556,7 +559,7 @@ export const arcadeMissions: MissionDef[] = [
       { id: 'crest', label: 'Tow it to the crest' },
     ],
     check: (def, run, s, input) => {
-      hillCheck(def, run, s, input, 1.6, 'The boat rolled back into the car behind. Get 2000 rpm and a firm bite BEFORE the handbrake.');
+      hillCheck(def, run, s, input, 1.6, 'The boat rolled back into the car behind. Get 2,000-2,500 rpm and a firm bite BEFORE the handbrake.');
       heatLimit(run, s);
     },
     hud: (s) => [{ label: 'PLATES', text: `${Math.round(s.heat * 100)}%`, frac: s.heat, color: s.heat > 0.7 ? RED : s.heat > 0.4 ? GOLD : GREEN }],

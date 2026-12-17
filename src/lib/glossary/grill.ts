@@ -118,6 +118,11 @@ const ALL: GlossaryEntry[] = [
   e('flames', 'Flames', ['flames'], 'The visible fire. Bigger flames mean a bigger fire, which lets thicker wood catch.', KN),
   e('gusty-ridge', 'Wind shift', ['wind shift'], 'The wind swings round. Re-read the arrow and shield on the new upwind side.', KN),
   e('tinder-damp', 'Damp tinder', ['damp tinder', 'damp'], 'Slightly wet tinder takes longer to catch. Hold the flame on it longer.', KN),
+  // probe game
+  e('instant-read', 'Instant-read thermometer', ['instant-read', 'instant read', 'thermometer probe'], 'A thin probe thermometer. The number is the temperature at the very tip, so put the tip in the thickest centre.'),
+  e('cal-nut', 'Calibration', ['cal nut', 'calibrate', 'calibrated', 'calibration'], 'Setting a thermometer so ice water reads 0°C (32°F). Dial types have a nut; many digitals have a reset button.'),
+  e('carryover', 'Carryover', ['carryover', 'carry-over'], 'The centre keeps rising after you pull meat off the heat, as the hot outside warms the middle. Thick cuts rise more.'),
+  e('cold-spot', 'Coldest spot', ['coldest spot', 'thickest centre', 'thickest part'], 'Heat moves in from the outside, so the middle of the thickest part is the last place to get hot. Measure there.'),
 ];
 
 /** shared by grill and campfire text; everything else without a domain belongs to the grill module only */
