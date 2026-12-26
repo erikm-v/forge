@@ -39,6 +39,9 @@ export const craftColors: Record<string, Craft> = {
   'tools-diy': { main: '#FFC93C', shadow: '#C99412', soft: '#3A3014' },
   grill: { main: '#F0524F', shadow: '#B0302E', soft: '#3A1818' },
   'knots-camping': { main: '#7BC62D', shadow: '#55901A', soft: '#1E2E14' },
+  'first-aid': { main: '#FF6B9A', shadow: '#C23E6A', soft: '#3A1826' },
+  'home-fixes': { main: '#A98BF5', shadow: '#7457C9', soft: '#261E3A' },
+  navigation: { main: '#6E8BFF', shadow: '#4560CC', soft: '#182040' },
 };
 
 export function craftOf(moduleId: string): Craft {

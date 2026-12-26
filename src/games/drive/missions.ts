@@ -72,6 +72,7 @@ const HILL_CREST = 48;
 const lessonMissions: Record<string, MissionDef> = {
   pullaway: {
     id: 'pullaway',
+    rpmBand: [1200, 2000],
     title: 'Pull Away & Stop',
     brief: 'Fire it up, find the bite, roll to the bay and stop without stalling.',
     hill: false,
@@ -87,6 +88,7 @@ const lessonMissions: Record<string, MissionDef> = {
   },
   shift: {
     id: 'shift',
+    rpmBand: [2500, 3500],
     title: 'Up to 2nd',
     brief: 'Launch in 1st, shift to 2nd, hit 30 km/h, then stop in the bay.',
     hill: false,
@@ -103,6 +105,7 @@ const lessonMissions: Record<string, MissionDef> = {
   },
   hill: {
     id: 'hill',
+    rpmBand: [1800, 2500],
     title: 'Hill Start',
     brief: 'Handbrake is on. Get the clutch pulling before you drop it, then climb to the crest.',
     hill: true,
@@ -118,6 +121,7 @@ const lessonMissions: Record<string, MissionDef> = {
   },
   pullawayTight: {
     id: 'pullawayTight',
+    rpmBand: [1200, 2000],
     title: 'Tight Bay',
     brief: 'Find the bite and stop in a short bay. Brake early or you blow through.',
     hill: false,
@@ -133,6 +137,7 @@ const lessonMissions: Record<string, MissionDef> = {
   },
   shiftQuick: {
     id: 'shiftQuick',
+    rpmBand: [2500, 3500],
     title: 'Quick Shift',
     brief: 'Shorter road. Get into 2nd, hit 28 km/h, stop in the bay before you run out of room.',
     hill: false,
@@ -149,6 +154,7 @@ const lessonMissions: Record<string, MissionDef> = {
   },
   hillSteep: {
     id: 'hillSteep',
+    rpmBand: [2000, 2800],
     title: 'Steep Driveway',
     brief: 'Steeper grade. Idle will not hold you. Bite, gas, then handbrake.',
     hill: true,

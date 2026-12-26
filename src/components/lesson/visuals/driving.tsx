@@ -227,9 +227,9 @@ export function ShiftGate({ t }: VP) {
   return (
     <G>
       <Gate cx={64} cy={72} pos={pos} s={26} />
-      <Dial cx={158} cy={52} r={30} v={rv(rpm)} bands={[{ a: rv(2500), b: rv(3000), color: colors.gold }, ...TACH_BANDS]} value={shifting ? 'N' : `${gear}`} label="RPM" />
+      <Dial cx={158} cy={52} r={30} v={rv(rpm)} bands={[{ a: rv(2500), b: rv(3500), color: colors.gold }, ...TACH_BANDS]} value={shifting ? 'N' : `${gear}`} label="RPM" />
       <Lbl x={158} y={110} text={shifting ? 'CLUTCH IN' : 'CLUTCH UP + GAS'} color={shifting ? colors.orange : colors.green} size={7.5} />
-      <Lbl x={158} y={128} text="shift ~2500-3000" size={6.5} />
+      <Lbl x={158} y={128} text="shift ~2500-3500" size={6.5} />
       <Lbl x={64} y={140} text="one smooth move" size={6.5} />
     </G>
   );

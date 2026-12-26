@@ -1,7 +1,5 @@
 import { GlossaryDomain } from '../components/Glossary';
 import type { Challenge, MiniKind } from '../modules/types';
-import { IdentifyGame } from './challenges/IdentifyGame';
-import { SequenceGame } from './challenges/SequenceGame';
 import { DrillGame } from './drill/DrillGame';
 import { ManualDrivingGame } from './drive/ManualDrivingGame';
 import { GrillGame } from './grill/GrillGame';
@@ -15,11 +13,36 @@ import { ZonesGame } from './zones/ZonesGame';
 import { FlareGame } from './flare/FlareGame';
 import { ToolsGame } from './tools/ToolsGame';
 import { MeasureGame } from './measure/MeasureGame';
+import { DashGame } from './dash/DashGame';
+import { TreadGame } from './tread/TreadGame';
+import { ProbeGame } from './probe/ProbeGame';
+import { StormGame } from './storm/StormGame';
+import { SceneGame } from './scene/SceneGame';
+import { TourniquetGame } from './tourniquet/TourniquetGame';
+import { BurnGame } from './burn/BurnGame';
+import { CprGame } from './cpr/CprGame';
+import { SplintGame } from './splint/SplintGame';
+import { ShutoffGame } from './shutoff/ShutoffGame';
+import { BreakerGame } from './breaker/BreakerGame';
+import { PlungerGame } from './plunger/PlungerGame';
+import { CaulkGame } from './caulk/CaulkGame';
+import { DoorGame } from './door/DoorGame';
+import { TopoGame } from './topo/TopoGame';
+import { CompassGame } from './compass/CompassGame';
+import { BearingGame } from './bearing/BearingGame';
+import { SkyGame } from './sky/SkyGame';
+import { LostGame } from './lost/LostGame';
+import { KIND_INFO, type ScenarioKind } from '../practice/scenarios';
 import type { GameResult } from './types';
 
 type Props = { challenge: Challenge; accent: string; moduleId: string; onComplete: (r: GameResult) => void };
 
-const MINI: MiniKind[] = ['hitch', 'fire', 'fluids', 'zones', 'flare', 'tools', 'measure'];
+const MINI: MiniKind[] = ['hitch', 'fire', 'fluids', 'zones', 'flare', 'tools', 'measure', 'dash', 'tread', 'probe', 'storm', 'scene', 'tourniquet', 'burn', 'cpr', 'splint', 'shutoff', 'breaker', 'plunger', 'caulk', 'door', 'topo', 'compass', 'bearing', 'sky', 'lost'];
+
+/** Short game label for a challenge, shown on the final-exam round cards. */
+export function gameLabel(challenge: Challenge) {
+  return KIND_INFO[challenge.kind as ScenarioKind]?.label ?? 'Hands-on';
+}
 
 export function isArcade(challenge: Challenge) {
   return (
@@ -61,10 +84,44 @@ function renderChallenge({ challenge, accent, moduleId, onComplete }: Props) {
       return <ToolsGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
     case 'measure':
       return <MeasureGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
-    case 'sequence':
-      return <SequenceGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
-    case 'identify':
-      return <IdentifyGame challenge={challenge} accent={accent} moduleId={moduleId} onComplete={onComplete} />;
+    case 'dash':
+      return <DashGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'tread':
+      return <TreadGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'probe':
+      return <ProbeGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'storm':
+      return <StormGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'scene':
+      return <SceneGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'tourniquet':
+      return <TourniquetGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'burn':
+      return <BurnGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'cpr':
+      return <CprGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'splint':
+      return <SplintGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'shutoff':
+      return <ShutoffGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'breaker':
+      return <BreakerGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'plunger':
+      return <PlungerGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'caulk':
+      return <CaulkGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'door':
+      return <DoorGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'topo':
+      return <TopoGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'compass':
+      return <CompassGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'bearing':
+      return <BearingGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'sky':
+      return <SkyGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
+    case 'lost':
+      return <LostGame variant={challenge.variant} title={challenge.title} instruction={challenge.instruction} onComplete={onComplete} />;
   }
 }
 

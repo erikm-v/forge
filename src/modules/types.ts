@@ -61,8 +61,8 @@ export type LessonSlide = {
   points?: string[];
   /** Optional one-liner, about 12 words max. */
   tip?: string;
-  /** Animated diagram shown as the slide hero. */
-  visual?: LessonVisualId;
+  /** Animated diagram shown as the slide hero (built-in id, or one from an extra visuals file). */
+  visual?: LessonVisualId | (string & {});
   /** Fallback craft illustration (0 or 1) when there is no visual. */
   artVariant?: number;
 };
@@ -81,21 +81,6 @@ export type DriveChallenge = {
   kind: 'drive';
   title: string;
   mission: DriveMission;
-};
-
-export type SequenceChallenge = {
-  kind: 'sequence';
-  title: string;
-  instruction: string;
-  steps: { id: string; label: string }[];
-  correctOrder: string[];
-};
-
-export type IdentifyChallenge = {
-  kind: 'identify';
-  title: string;
-  instruction: string;
-  items: { id: string; label: string; correct: boolean }[];
 };
 
 export type KnotChallenge = {
@@ -141,7 +126,33 @@ export type TireChallenge = {
 };
 
 /** Newer hands-on minigames that only need a variant id. */
-export type MiniKind = 'hitch' | 'fire' | 'fluids' | 'zones' | 'flare' | 'tools' | 'measure';
+export type MiniKind =
+  | 'hitch'
+  | 'fire'
+  | 'fluids'
+  | 'zones'
+  | 'flare'
+  | 'tools'
+  | 'measure'
+  | 'dash'
+  | 'tread'
+  | 'probe'
+  | 'storm'
+  | 'scene'
+  | 'tourniquet'
+  | 'burn'
+  | 'cpr'
+  | 'splint'
+  | 'shutoff'
+  | 'breaker'
+  | 'plunger'
+  | 'caulk'
+  | 'door'
+  | 'topo'
+  | 'compass'
+  | 'bearing'
+  | 'sky'
+  | 'lost';
 
 export type MiniChallenge = {
   kind: MiniKind;
@@ -154,8 +165,6 @@ export type MiniChallenge = {
 export type Challenge =
   | MiniChallenge
   | DriveChallenge
-  | SequenceChallenge
-  | IdentifyChallenge
   | KnotChallenge
   | GrillChallenge
   | DrillChallenge
@@ -170,6 +179,20 @@ export type Unit = {
   lessons: LessonSlide[];
   quiz: QuizQuestion[];
   challenge: Challenge;
+  /** Extra rounds played after `challenge` (final exam gauntlet). */
+  gauntlet?: Challenge[];
+  /** Final exam: quiz is drawn from every unit in the module at play time. */
+  final?: boolean;
+};
+
+/** The module's last node: a mixed review quiz plus a gauntlet of minigames. */
+export type FinalExamDef = {
+  title: string;
+  subtitle: string;
+  /** Extra mixed-review questions that tie units together (added to the drawn pool). */
+  quiz: QuizQuestion[];
+  /** 3-5 minigames played back to back; mix arcade games and data games. */
+  gauntlet: Challenge[];
 };
 
 export type ModuleDef = {
@@ -179,4 +202,6 @@ export type ModuleDef = {
   tagline: string;
   patchLabel: string;
   units: Unit[];
+  /** Turned into the final unit by src/modules/index.ts. */
+  final?: FinalExamDef;
 };
