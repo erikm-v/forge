@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CraftIcon } from '@/src/components/Icons';
 import { KIND_INFO, KIND_ORDER, scenariosForKind, scenarios, type Scenario, type ScenarioKind } from '@/src/practice/scenarios';
@@ -18,14 +18,14 @@ export default function ArcadeScreen() {
   const starsTotal = scenarios.reduce((n, s) => n + (best[s.id] ?? 0), 0);
   const kinds = KIND_ORDER.filter((k) => (filter === 'all' || filter === k) && scenariosForKind(k).length > 0);
 
-  return (
-    <ScrollView style={styles.root} contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
+  const header = (
+    <View>
       <Text style={styles.title}>ARCADE</Text>
       <Text style={styles.sub}>
         {scenarios.length} hands-on challenges. {cleared} cleared · ★ {starsTotal}/{scenarios.length * 3}
       </Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, marginBottom: 20 }}>
         {(['all', ...KIND_ORDER] as const).map((k) => {
           const on = filter === k;
           const c = k === 'all' ? null : craftOf(KIND_INFO[k].moduleId);
@@ -42,32 +42,47 @@ export default function ArcadeScreen() {
           );
         })}
       </ScrollView>
+    </View>
+  );
 
-      {kinds.map((kind) => {
-        const items = scenariosForKind(kind);
-        const info = KIND_INFO[kind];
-        const c = craftOf(info.moduleId);
-        const done = items.filter((s) => (best[s.id] ?? 0) > 0).length;
-        const st = items.reduce((n, s) => n + (best[s.id] ?? 0), 0);
-        return (
-          <View key={kind} style={{ marginBottom: 28 }}>
-            <View style={styles.modHead}>
-              <CraftIcon moduleId={info.moduleId} size={28} color={c.main} />
-              <Text style={[styles.modTitle, { color: c.main }]}>{info.label.toUpperCase()}</Text>
-              <View style={{ flex: 1 }} />
-              <Text style={styles.modStat}>
-                {done}/{items.length} · ★ {st}
-              </Text>
-            </View>
-            <View style={styles.grid}>
-              {items.map((s) => (
-                <VariantCard key={s.id} s={s} stars={best[s.id] ?? 0} />
-              ))}
-            </View>
-          </View>
-        );
-      })}
-    </ScrollView>
+  // Virtualised by section: only the sections near the screen are drawn (320 cards at once froze phones).
+  return (
+    <FlatList
+      style={styles.root}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}
+      data={kinds}
+      keyExtractor={(k) => k}
+      ListHeaderComponent={header}
+      initialNumToRender={2}
+      maxToRenderPerBatch={2}
+      windowSize={5}
+      renderItem={({ item: kind }) => <KindSection kind={kind} best={best} />}
+    />
+  );
+}
+
+function KindSection({ kind, best }: { kind: ScenarioKind; best: Record<string, number> }) {
+  const items = scenariosForKind(kind);
+  const info = KIND_INFO[kind];
+  const c = craftOf(info.moduleId);
+  const done = items.filter((s) => (best[s.id] ?? 0) > 0).length;
+  const st = items.reduce((n, s) => n + (best[s.id] ?? 0), 0);
+  return (
+    <View style={{ marginBottom: 28 }}>
+      <View style={styles.modHead}>
+        <CraftIcon moduleId={info.moduleId} size={28} color={c.main} />
+        <Text style={[styles.modTitle, { color: c.main }]}>{info.label.toUpperCase()}</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={styles.modStat}>
+          {done}/{items.length} · ★ {st}
+        </Text>
+      </View>
+      <View style={styles.grid}>
+        {items.map((s) => (
+          <VariantCard key={s.id} s={s} stars={best[s.id] ?? 0} />
+        ))}
+      </View>
+    </View>
   );
 }
 
