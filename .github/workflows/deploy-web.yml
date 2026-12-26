@@ -31,6 +31,11 @@ jobs:
           EXPO_BASE_URL: /forge/app
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      # Cloudflare/git skip any folder named node_modules, which is where Expo puts the fonts.
+      - name: Rename node_modules asset folder
+        run: |
+          mv dist/assets/node_modules dist/assets/vendor
+          grep -rl "assets/node_modules" dist | xargs sed -i 's#assets/node_modules#assets/vendor#g'
       - name: Push build to the ikkyu site repo
         env:
           TOKEN: ${{ secrets.IKKYU_DEPLOY_TOKEN }}
