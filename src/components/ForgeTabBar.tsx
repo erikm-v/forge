@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, useLayout } from '../theme';
 import { BoltIcon, GamepadIcon, PathIcon, ShieldIcon, UserIcon } from './Icons';
-import { Mascot } from './Mascot';
+import { ForgeLogo } from './ForgeLogo';
 
 const TABS: Record<string, { label: string; icon: (c: string, s: number) => ReactNode; color: string }> = {
   index: { label: 'Learn', icon: (c, s) => <PathIcon size={s} color={c} />, color: colors.orange },
@@ -20,7 +20,7 @@ export function ForgeTabBar({ state, navigateToTab, insets }: BottomTabBarProps)
     return (
       <View style={[styles.side, { width: sidebarWidth, paddingTop: insets.top + 20 }]}>
         <View style={[styles.brandRow, !xwide && { justifyContent: 'center' }]}>
-          <Mascot size={44} mood="happy" />
+          <ForgeLogo size={xwide ? 48 : 44} />
           {xwide && <Text style={styles.brand}>FORGE</Text>}
         </View>
         <View style={{ gap: 8, marginTop: 24 }}>

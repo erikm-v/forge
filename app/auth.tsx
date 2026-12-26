@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChunkyButton } from '@/src/components/ChunkyButton';
 import { CloseIcon } from '@/src/components/Icons';
-import { Mascot } from '@/src/components/Mascot';
+import { ForgeLogo } from '@/src/components/ForgeLogo';
 import { isSupabaseConfigured } from '@/src/lib/supabase/client';
 import { deleteAccount, signInWithProvider, signOut, type Provider } from '@/src/lib/supabase/sync';
 import { useProgressStore } from '@/src/store/progressStore';
@@ -42,7 +42,7 @@ export default function AuthScreen() {
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.close}>
         <CloseIcon size={28} />
       </Pressable>
-      <Mascot size={120} mood="happy" />
+      <ForgeLogo size={150} />
       <Text style={styles.title}>{isGuest ? 'Save your progress' : 'Your account'}</Text>
       <Text style={styles.sub}>
         {isGuest
