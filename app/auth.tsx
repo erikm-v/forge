@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ChunkyButton } from '@/src/components/ChunkyButton';
 import { CloseIcon } from '@/src/components/Icons';
 import { ForgeLogo } from '@/src/components/ForgeLogo';
@@ -26,14 +26,19 @@ export default function AuthScreen() {
   const go = async (p: Provider) => {
     setBusy(true);
     say('');
+    let leaving = false;
     try {
       const r = await signInWithProvider(p);
       if (!r.ok) say(r.reason ?? 'Sign-in failed', true);
-      else close();
+      else if (Platform.OS === 'web') {
+        // The browser is about to leave for Google/Apple; keep this screen up until it does.
+        say(`Taking you to ${p === 'google' ? 'Google' : 'Apple'}…`);
+        leaving = true;
+      } else close();
     } catch (e) {
       say(e instanceof Error ? e.message : 'Sign-in failed', true);
     } finally {
-      setBusy(false);
+      if (!leaving) setBusy(false);
     }
   };
 
