@@ -1,21 +1,22 @@
-name: Deploy web app to GitHub Pages
+name: Deploy web app to apps.ikkyu.app/forge/app
+
+# Builds the web app and pushes it into the ikkyu site repo, which Cloudflare then deploys.
+# Needs the repo secret IKKYU_DEPLOY_TOKEN (fine-grained token, Contents: read/write on erikm-v/ikkyu).
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: deploy-web
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,22 +28,22 @@ jobs:
       - name: Export web build
         run: npx expo export --platform web
         env:
-          EXPO_BASE_URL: /forge
-          # optional: add these as repository secrets to enable cloud sync
+          EXPO_BASE_URL: /forge/app
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
-      # unknown paths (refreshing /forge/arcade etc.) fall back to the app
-      - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push build to the ikkyu site repo
+        env:
+          TOKEN: ${{ secrets.IKKYU_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "IKKYU_DEPLOY_TOKEN is not set"; exit 1; fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/erikm-v/ikkyu.git" site
+          rm -rf site/public/forge/app
+          mkdir -p site/public/forge/app
+          cp -r dist/. site/public/forge/app/
+          cd site
+          git config user.name "forge-deploy"
+          git config user.email "forge-deploy@users.noreply.github.com"
+          git add -A public/forge/app
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Update Forge web app (${GITHUB_SHA::7})"
+          git push

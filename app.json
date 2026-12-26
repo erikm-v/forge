@@ -38,7 +38,11 @@
       ],
       "expo-font",
       "expo-secure-store",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-notifications",
+        { "color": "#FF7A1A" }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

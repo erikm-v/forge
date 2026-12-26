@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { modules } from '../modules';
-import { syncProgressToCloud } from '../lib/supabase/sync';
 
 export const MAX_FUEL = 5;
 const FUEL_REFILL_MS = 30 * 60 * 1000;
@@ -38,8 +37,18 @@ type ProgressState = {
   practiceAnswered: number;
   /** Best stars per arcade variant (scenario id) */
   scenarioBest: Record<string, number>;
+  bestStreak: number;
+  /** Daily reminder notification settings (native only). */
+  reminderOn: boolean;
+  reminderHour: number;
+  /** Supabase user this local data belongs to (null = guest data). */
+  userId: string | null;
   isGuest: boolean;
   hydrated: boolean;
+  setReminder: (on: boolean, hour?: number) => void;
+  setUserId: (id: string | null) => void;
+  /** Wipe local progress (used on sign-out so the next person on a shared device starts clean). */
+  resetProgress: () => void;
   setHydrated: (v: boolean) => void;
   setGuest: (v: boolean) => void;
   refillFuel: () => void;
@@ -51,14 +60,33 @@ type ProgressState = {
   getUnit: (moduleId: string, unitId: string) => UnitProgress | undefined;
 };
 
+/** Local calendar day (not UTC) so streaks roll over at the player's midnight. */
+function dayKey(d: Date) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
 export function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+  return dayKey(new Date());
 }
 
 function yesterdayKey() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
+  return dayKey(d);
+}
+
+/** The streak as it stands right now: a missed day means it has already lapsed. */
+export function liveStreak(streakCount: number, lastActiveDate: string | null) {
+  if (!lastActiveDate) return 0;
+  return lastActiveDate === todayKey() || lastActiveDate === yesterdayKey() ? streakCount : 0;
+}
+
+export function useLiveStreak() {
+  const c = useProgressStore((s) => s.streakCount);
+  const l = useProgressStore((s) => s.lastActiveDate);
+  return liveStreak(c, l);
 }
 
 function buildInitialProgress(): ModuleProgressMap {
@@ -88,8 +116,31 @@ export const useProgressStore = create<ProgressState>()(
       skillStats: {},
       practiceAnswered: 0,
       scenarioBest: {},
+      bestStreak: 0,
+      reminderOn: false,
+      reminderHour: 19,
+      userId: null,
       isGuest: true,
       hydrated: false,
+      setReminder: (on, hour) => set((st) => ({ reminderOn: on, reminderHour: hour ?? st.reminderHour })),
+      setUserId: (id) => set({ userId: id }),
+      resetProgress: () =>
+        set({
+          xp: 0,
+          streakCount: 0,
+          bestStreak: 0,
+          lastActiveDate: null,
+          fuel: MAX_FUEL,
+          lastFuelRefillAt: Date.now(),
+          patches: [],
+          moduleProgress: buildInitialProgress(),
+          dailyDate: null,
+          dailyXp: 0,
+          dailyUnits: 0,
+          skillStats: {},
+          practiceAnswered: 0,
+          scenarioBest: {},
+        }),
       setHydrated: (v) => set({ hydrated: v }),
       setGuest: (v) => set({ isGuest: v }),
 
@@ -112,6 +163,7 @@ export const useProgressStore = create<ProgressState>()(
       },
 
       recordScenario: (scenarioId, stars) => {
+        get().recordActivityDay();
         set((state) => {
           const prev = state.scenarioBest?.[scenarioId] ?? 0;
           const first = stars > 0 && prev === 0;
@@ -149,10 +201,8 @@ export const useProgressStore = create<ProgressState>()(
         const today = todayKey();
         const { lastActiveDate, streakCount } = get();
         if (lastActiveDate === today) return;
-        set({
-          streakCount: lastActiveDate === yesterdayKey() ? streakCount + 1 : 1,
-          lastActiveDate: today,
-        });
+        const next = lastActiveDate === yesterdayKey() ? streakCount + 1 : 1;
+        set((st) => ({ streakCount: next, bestStreak: Math.max(st.bestStreak ?? 0, next), lastActiveDate: today }));
       },
 
       getUnit: (moduleId, unitId) => get().moduleProgress[moduleId]?.[unitId],
@@ -200,7 +250,6 @@ export const useProgressStore = create<ProgressState>()(
           };
         });
 
-        syncProgressToCloud().catch(() => undefined);
         return xpGain;
       },
     }),
@@ -232,7 +281,10 @@ export const useProgressStore = create<ProgressState>()(
         skillStats: s.skillStats,
         practiceAnswered: s.practiceAnswered,
         scenarioBest: s.scenarioBest,
-        isGuest: s.isGuest,
+        bestStreak: s.bestStreak,
+        reminderOn: s.reminderOn,
+        reminderHour: s.reminderHour,
+        userId: s.userId,
       }),
     }
   )

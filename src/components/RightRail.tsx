@@ -83,9 +83,9 @@ export function SyncCard() {
   return (
     <RailCard title="Save your progress">
       <Text style={styles.body}>
-        {isSupabaseConfigured ? 'Create a free account to back up your XP, streak and patches.' : 'Playing as guest. Progress is saved on this device.'}
+        {isSupabaseConfigured ? 'Sign in with Google or Apple to back up your XP, streak and rank.' : 'Playing as guest. Progress is saved on this device.'}
       </Text>
-      <ChunkyButton label={isSupabaseConfigured ? 'Create account' : 'Cloud sync setup'} variant="blue" onPress={() => router.push('/auth')} style={{ marginTop: 12 }} />
+      <ChunkyButton label={isSupabaseConfigured ? 'Sign in' : 'About cloud sync'} variant="blue" onPress={() => router.push('/auth')} style={{ marginTop: 12 }} />
     </RailCard>
   );
 }

@@ -15,6 +15,8 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import { GlossaryProvider } from '@/src/components/Glossary';
+import { initReminders } from '@/src/lib/notifications';
+import { initAuth } from '@/src/lib/supabase/sync';
 import { useProgressStore } from '@/src/store/progressStore';
 import { installWebNoSelect } from '@/src/games/shared/webNoSelect';
 import { colors } from '@/src/theme';
@@ -31,6 +33,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const refillFuel = useProgressStore((s) => s.refillFuel);
+  const hydrated = useProgressStore((s) => s.hydrated);
   const [loaded, error] = useFonts({
     Bungee_400Regular,
     PressStart2P_400Regular,
@@ -52,6 +55,13 @@ export default function RootLayout() {
     }
   }, [loaded, refillFuel]);
 
+  // Start cloud sync and reminders only once saved progress has been loaded.
+  useEffect(() => {
+    if (!hydrated) return;
+    initAuth();
+    initReminders();
+  }, [hydrated]);
+
   if (!loaded) return null;
 
   return (
@@ -63,6 +73,7 @@ export default function RootLayout() {
         <Stack.Screen name="unit/[moduleId]/[unitId]" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="scenario/[scenarioId]" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="auth" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="auth-callback" />
       </Stack>
       </GlossaryProvider>
     </GestureHandlerRootView>

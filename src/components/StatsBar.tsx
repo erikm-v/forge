@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { MAX_FUEL, useProgressStore } from '../store/progressStore';
+import { MAX_FUEL, useLiveStreak, useProgressStore } from '../store/progressStore';
 import { colors, fonts } from '../theme';
 import { BoltIcon, FlameIcon, FuelIcon } from './Icons';
 
 export function StatsBar({ compact }: { compact?: boolean }) {
   const xp = useProgressStore((s) => s.xp);
-  const streak = useProgressStore((s) => s.streakCount);
+  const streak = useLiveStreak();
   const fuel = useProgressStore((s) => s.fuel);
   const size = compact ? 22 : 26;
 

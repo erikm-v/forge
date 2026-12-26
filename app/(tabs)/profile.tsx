@@ -1,27 +1,35 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChunkyButton } from '@/src/components/ChunkyButton';
 import { BoltIcon, FlameIcon, ShieldIcon, StarIcon } from '@/src/components/Icons';
 import { Mascot } from '@/src/components/Mascot';
+import { RankBadge, RankLadder, RankProgress } from '@/src/components/RankBadge';
+import { refreshReminders, remindersSupported, requestReminderPermission } from '@/src/lib/notifications';
+import { rankInfo } from '@/src/lib/ranks';
 import { CraftsCard, QuestsCard } from '@/src/components/RightRail';
 import { isSupabaseConfigured } from '@/src/lib/supabase/client';
 import { syncProgressToCloud } from '@/src/lib/supabase/sync';
-import { useProgressStore } from '@/src/store/progressStore';
+import { useLiveStreak, useProgressStore } from '@/src/store/progressStore';
 import { colors, fonts } from '@/src/theme';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const xp = useProgressStore((s) => s.xp);
-  const streak = useProgressStore((s) => s.streakCount);
+  const streak = useLiveStreak();
+  const best = useProgressStore((s) => s.bestStreak);
+  const reminderOn = useProgressStore((s) => s.reminderOn);
+  const reminderHour = useProgressStore((s) => s.reminderHour);
+  const setReminder = useProgressStore((s) => s.setReminder);
   const isGuest = useProgressStore((s) => s.isGuest);
   const patches = useProgressStore((s) => s.patches);
   const progress = useProgressStore((s) => s.moduleProgress);
   const [msg, setMsg] = useState('');
+  const [remMsg, setRemMsg] = useState('');
 
   const stars = Object.values(progress).reduce((acc, units) => acc + Object.values(units).reduce((a, u) => a + (u.stars ?? 0), 0), 0);
-  const level = Math.floor(xp / 100) + 1;
+  const { rank } = rankInfo(xp);
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
@@ -29,17 +37,21 @@ export default function ProfileScreen() {
         <View style={styles.avatar}>
           <Mascot size={110} mood="stoked" />
         </View>
-        <View style={{ flex: 1, minWidth: 200 }}>
-          <Text style={styles.name}>{isGuest ? 'Guest Hand' : 'Forge Hand'}</Text>
-          <Text style={styles.meta}>
-            Level {level} · {isGuest ? 'Saved on this device' : 'Cloud synced'}
-          </Text>
+        <View style={{ flex: 1, minWidth: 200, gap: 6 }}>
+          <Text style={styles.name}>{rank.name}</Text>
+          <Text style={styles.meta}>{isGuest ? 'Guest · saved on this device' : 'Cloud synced'}</Text>
+          <RankProgress xp={xp} />
         </View>
+        <RankBadge xp={xp} size={84} showName={false} />
       </View>
+
+      <Text style={styles.h2}>Ranks</Text>
+      <RankLadder xp={xp} />
 
       <Text style={styles.h2}>Statistics</Text>
       <View style={styles.tiles}>
         <Tile icon={<FlameIcon size={30} />} value={streak} label="Day streak" />
+        <Tile icon={<FlameIcon size={30} color={colors.gold} />} value={Math.max(best, streak)} label="Best streak" />
         <Tile icon={<BoltIcon size={30} />} value={xp} label="Total XP" />
         <Tile icon={<StarIcon size={30} />} value={stars} label="Stars earned" />
         <Tile icon={<ShieldIcon size={30} color={colors.gold} />} value={patches.length} label="Patches" />
@@ -54,6 +66,49 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      {remindersSupported && (
+        <>
+          <Text style={styles.h2}>Daily reminder</Text>
+          <View style={[styles.syncCard, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.body}>
+                {reminderOn ? `A nudge at ${reminderHour}:00 on days you haven’t played yet.` : 'Get a nudge to keep your streak alive.'}
+              </Text>
+              {reminderOn && (
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                  {[8, 12, 18, 20].map((h) => (
+                    <ChunkyButton
+                      key={h}
+                      label={`${h}:00`}
+                      variant={h === reminderHour ? 'blue' : 'ghost'}
+                      onPress={() => {
+                        setReminder(true, h);
+                      }}
+                    />
+                  ))}
+                </View>
+              )}
+              {!!remMsg && <Text style={[styles.body, { color: colors.red, marginTop: 8 }]}>{remMsg}</Text>}
+            </View>
+            <Switch
+              value={reminderOn}
+              onValueChange={async (on) => {
+                setRemMsg('');
+                if (on) {
+                  const ok = await requestReminderPermission();
+                  if (!ok) {
+                    setRemMsg('Notifications are blocked. Enable them for Forge in your phone settings.');
+                    return;
+                  }
+                }
+                setReminder(on);
+                void refreshReminders();
+              }}
+            />
+          </View>
+        </>
+      )}
+
       <Text style={styles.h2}>Cloud sync</Text>
       <View style={styles.syncCard}>
         <Text style={styles.body}>
@@ -61,10 +116,10 @@ export default function ProfileScreen() {
             ? isGuest
               ? 'Sign in to back up your progress and pick it up on any device.'
               : 'You’re signed in. Progress syncs after every unit.'
-            : 'Supabase isn’t configured yet. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to .env and run the SQL migration.'}
+            : 'Cloud sync isn’t switched on in this build. Progress is saved on this device.'}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
-          <ChunkyButton label={isGuest ? 'Sign in / Sign up' : 'Account'} variant="blue" onPress={() => router.push('/auth')} style={{ flexGrow: 1 }} />
+          <ChunkyButton label={isGuest ? 'Sign in with Google / Apple' : 'Account'} variant="blue" onPress={() => router.push('/auth')} style={{ flexGrow: 1 }} />
           {!isGuest && (
             <ChunkyButton
               label="Sync now"

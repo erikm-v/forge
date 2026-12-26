@@ -18,6 +18,8 @@ export function getSupabase(): SupabaseClient | null {
       storage: AsyncStorage,
       autoRefreshToken: true,
       persistSession: true,
+      // PKCE: the redirect carries a one-time code, never the access token itself.
+      flowType: 'pkce',
       detectSessionInUrl: Platform.OS === 'web',
     },
   });
