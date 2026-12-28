@@ -11,26 +11,26 @@ https://blhjxsoiosgutetbwmmh.supabase.co
 4. Local: copy `.env.example` to `.env`, fill both values, restart `npx expo start`.
 5. Hosted site: see section 1b.
 6. Authentication > URL Configuration:
-   - Site URL: `https://apps.ikkyu.app/forge/app/`
-   - Redirect URLs (add all): `https://apps.ikkyu.app/forge/app/`, `http://localhost:8081/`, `forge://auth-callback`, and for Expo Go `exp://**`
+   - Site URL: `https://forge.ikkyu.app/app/`
+   - Redirect URLs (add all): `https://forge.ikkyu.app/app/`, `http://localhost:8081/`, `forge://auth-callback`, and for Expo Go `exp://**`
 7. Authentication > Sign In / Providers: turn **off** Email so only Google and Apple remain. Under Auth settings, turn on leaked-password/CAPTCHA protections if shown, and keep "Confirm email" on.
 
-## 1b. Hosting: apps.ikkyu.app (Cloudflare)
+## 1b. Hosting: forge.ikkyu.app (Cloudflare)
 Where things live (all served by the `erikm-v/ikkyu` Worker, deployed by Cloudflare on every push):
-- `https://apps.ikkyu.app/forge/` landing page, `/forge/privacy/`, `/forge/terms/` (static pages in `ikkyu/public/forge/`, already pushed)
-- `https://apps.ikkyu.app/forge/app/` the playable web app (a build copied into `ikkyu/public/forge/app/`; a Worker rule makes refreshes of sub-pages work)
+- `https://forge.ikkyu.app/` landing page, `/privacy/`, `/terms/` (static pages in `ikkyu/public/forge/`, already pushed)
+- `https://forge.ikkyu.app/app/` the playable web app (a build copied into `ikkyu/public/forge/app/`; a Worker rule makes refreshes of sub-pages work)
 
 The first build is already live but has **no cloud login** until it is rebuilt with your Supabase keys. One-time automation so every push to this repo rebuilds and updates the site:
 1. GitHub > Settings > Developer settings > Personal access tokens > Fine-grained > new token. Repository access: only `erikm-v/ikkyu`. Permission: Contents = Read and write. Copy it.
 2. In the `erikm-v/forge` repo > Settings > Secrets and variables > Actions, add three secrets:
    `IKKYU_DEPLOY_TOKEN` (that token), `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the publishable key).
-3. Push to `main` (or Actions > Deploy web app > Run workflow). It builds with base `/forge/app` and commits to the ikkyu repo; Cloudflare redeploys within a minute or two.
+3. Push to `main` (or Actions > Deploy web app > Run workflow). It builds with base `/app` and commits to the ikkyu repo; Cloudflare redeploys within a minute or two.
 4. The old GitHub Pages site (`erikm-v.github.io/forge`) is no longer updated. Disable it in forge repo Settings > Pages when you like.
-5. Cloudflare: nothing else needed if `apps.ikkyu.app` already points at the Worker. If a Cloudflare cache rule exists, purge the cache after a deploy.
+5. Cloudflare: nothing else needed if `forge.ikkyu.app` already points at the Worker. If a Cloudflare cache rule exists, purge the cache after a deploy.
 
 Legal pages are templates written for what the app actually does; read them once and have them checked if you want a lawyer's view. Check the contact email and add your jurisdiction/governing law to the Terms if you want one.
 
-Store listings use these URLs: Privacy policy `https://apps.ikkyu.app/forge/privacy/`, Support/marketing `https://apps.ikkyu.app/forge/`, Terms `https://apps.ikkyu.app/forge/terms/`.
+Store listings use these URLs: Privacy policy `https://forge.ikkyu.app/privacy/`, Support/marketing `https://forge.ikkyu.app/`, Terms `https://forge.ikkyu.app/terms/`.
 
 ## 2. Google sign-in (free)
 1. console.cloud.google.com > new project > APIs & Services > OAuth consent screen (External, add your email, publish to "In production" when ready; "Testing" limits you to 100 listed testers).
@@ -46,14 +46,14 @@ Store listings use these URLs: Privacy policy `https://apps.ikkyu.app/forge/priv
 5. Skipping Apple: you can ship Google only to test, but Apple requires Sign in with Apple on iOS apps that offer Google login, so you need it before the App Store.
 
 ## 4. Testing it (cheapest first)
-- **Web, today**: share `https://apps.ikkyu.app/forge/app/` once step 1 to 2 are done. Testers sign in with Google in the browser. Works on phones too ("Add to Home Screen").
+- **Web, today**: share `https://forge.ikkyu.app/app/` once step 1 to 2 are done. Testers sign in with Google in the browser. Works on phones too ("Add to Home Screen").
 - **Android phones, free**: `npx eas-cli@latest login`, then `eas build --platform android --profile preview` (set `"android": {"buildType": "apk"}` in eas.json preview profile) and send the APK link to testers. Add `forge://auth-callback` redirect (done above).
 - **iPhones**: needs the Apple Developer account. `eas build --platform ios`, `eas submit --platform ios`, then App Store Connect > TestFlight > add testers by email (up to 10,000 external).
 - **Google Play**: Play Console ($25 once) > Testing > Internal testing, add tester emails. Note: new personal accounts must run a closed test with 12 testers for 14 days before public release.
 - Notifications are native only and need these builds (not the web, and not reliably Expo Go). Test: Profile > Daily reminder > on, pick a time a minute ahead.
 
 ## 5. Before the stores
-- Privacy policy and terms are done (see 1b). Enter the privacy URL in both store listings and in Google's OAuth consent screen (also add `apps.ikkyu.app` as an authorized domain there). In App Store privacy answers: data collected = email (via sign-in) and user id + gameplay progress, linked to the user, not used for tracking.
+- Privacy policy and terms are done (see 1b). Enter the privacy URL in both store listings and in Google's OAuth consent screen (also add `forge.ikkyu.app` as an authorized domain there). In App Store privacy answers: data collected = email (via sign-in) and user id + gameplay progress, linked to the user, not used for tracking.
 - Account deletion is built in (Account screen > Delete my account); the stores require it.
 - `eas.json` + `eas build:configure` generates store builds; bump `version` in `app.json` per release.
 

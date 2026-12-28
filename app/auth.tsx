@@ -66,7 +66,7 @@ export default function AuthScreen() {
           <>
             <ChunkyButton label="Continue with Google" variant="blue" size="lg" disabled={busy || !isSupabaseConfigured} onPress={() => go('google')} />
             <ChunkyButton label="Continue with Apple" variant="ghost" size="lg" disabled={busy || !isSupabaseConfigured} onPress={() => go('apple')} />
-            <Text style={styles.fine}>Your email is only used to sign you in. See our privacy policy at apps.ikkyu.app/forge/privacy.</Text>
+            <Text style={styles.fine}>Your email is only used to sign you in. See our privacy policy at forge.ikkyu.app/privacy.</Text>
           </>
         ) : (
           <>
